@@ -303,7 +303,7 @@ button.row:has(.tile.tall) { contain-intrinsic-height: 84px; }
 .days-grid .beside:not(.heat-0) { background: color-mix(in srgb, var(--heat-2) 18%, var(--bg)); color: var(--text); }
 .return { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; }
 .month .under { display: flex; align-items: center; gap: 8px; }
-.month .under .legend { margin-right: auto; }
+.month .under > div { margin-right: auto; }
 .month .under button { padding-inline: 14px; }
 .days-grid button:disabled { opacity: 0.3; }
 .days-grid .today { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
@@ -701,7 +701,7 @@ button.destroy { background: var(--danger); color: var(--bg); }
 .legend { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.88rem; }
 .legend i { width: 13px; height: 13px; border-radius: 3px; }
 .year circle.other-day { fill: var(--text); stroke: var(--bg); stroke-width: 1.5; }
-.year .legend i.other-day { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.legend i.other-day { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
 .year .legend i.other-day + span { margin-right: 12px; }
 .heat-0 { fill: var(--panel); background: var(--panel); }
 .heat-1 { fill: var(--heat-1); background: var(--heat-1); }

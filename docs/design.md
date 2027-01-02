@@ -29,7 +29,7 @@ the two is changed in the same PR. Values are implemented in `web/src/styles.css
 | muted | `#5d636b` | `#a3a9b1` | Secondary text |
 | action | `#15171a` on it `#ffffff` | `#f3f4f5` on it `#121315` | The main button, a chosen filter |
 | accent | `#e2321a` | `#f0432a` | Worked muscles, lines of a chart |
-| heat 1 to 4 | `#ee9f80` `#e5654a` `#c92e16` `#841a0c` | `#74382b` `#a8402c` `#e2553a` `#ff9d84` | Days of the calendar, from little to much; no training is panel |
+| heat 1 to 4 | `#ee9f80` `#e5654a` `#c92e16` `#841a0c` | `#74382b` `#a8402c` `#e2553a` `#ff9d84` | Days of the calendar, from little to much; no training is panel in the year, no ground in the month |
 | accent text | `#c22a14` | `#ff7a60` | A new record, rest that is over |
 | ok | `#177a4c` | `#4cc38a` | Tick of a set that is done |
 | warm | `#8a5a00` | `#e0b341` | Warm-up sets, rest longer than planned |

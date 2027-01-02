@@ -60,13 +60,21 @@ export function MonthCalendar(props: {
         })}
       </div>
       <div className="under">
-        <span className="legend" aria-hidden="true">
-          {t("calendar.less")}
-          {[1, 2, 3, 4].map((level) => (
-            <i key={level} className={`heat-${level}`} />
-          ))}
-          {t("calendar.more")}
-        </span>
+        <div aria-hidden="true">
+          <span className="legend">
+            {t("calendar.less")}
+            {[1, 2, 3, 4].map((level) => (
+              <i key={level} className={`heat-${level}`} />
+            ))}
+            {t("calendar.more")}
+          </span>
+          {weeks.flat().some((d) => props.others.has(dayKey(d))) && (
+            <span className="legend">
+              <i className="other-day" />
+              {t("calendar.others")}
+            </span>
+          )}
+        </div>
         {props.onLatest && <button onClick={props.onLatest}>{t("month.today")}</button>}
         <button onClick={props.onYear}>{t("period.52")}</button>
       </div>
