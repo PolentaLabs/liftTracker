@@ -68,6 +68,7 @@ A new code for a person cancels the one before it.
 | `GET /connections` | the user | `{"url"}`: the address to give to an assistant that signs in, `null` when the server has no public address |
 | `GET /connections/requests/{id}` | the user | Who asks to connect: `{"name", "host", "on_this_computer", "says"}`. `name` only for addresses the server knows, `says` is what the assistant calls itself. `404` when it is over |
 | `POST /connections/requests/{id}` | the user | `{"allow", "write", "health", "coached"?}` answers it and returns `{"redirect"}`, where the browser goes next |
+| `PUT /me/name` | the user | `{"name"}` changes one's own name and returns `{"id", "name"}`. Devices, assistants and data stay as they are: nothing is tied to the name. `409` `name_taken` when someone else on the server has it |
 | `GET /people` | administrator | `{"people": [{"id", "name", "role", "group_ids", "created_at", "devices", "assistant"}]}`. `assistant` is `{"enabled", "used_usd"}`, or `null` on a server without one (`assistant.md`) |
 | `PUT /people/{id}/assistant` | administrator | `{"enabled": bool}`: the assistant inside the app for that person. `403 not_available` without a key on the server |
 | `POST /people` | administrator | `{"name", "group_id"?}` creates a user, in the first group unless told otherwise, and returns `{"id", "name", "code", "expires_at"}`, a code valid 24 hours. `409` `name_taken` |

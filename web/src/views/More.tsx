@@ -117,6 +117,7 @@ export function More() {
     friends: t("groups.help"),
     assistant: t("assistant.about"),
     ownai: t("ownai.help"),
+    name: state.me?.name || t("name.none"),
     connect: t("local.connectHelp"),
     devices: t("devices.help"),
     data: trouble ? syncText : t(LOCAL_BUILD ? "more.dataLocal" : DEMO ? "more.sync" : "more.dataHelp"),
@@ -170,7 +171,7 @@ export function More() {
               </section>
             );
           })}
-          <p className="muted">{LOCAL_BUILD ? t("local.note") : t("more.user", { name: state.me?.name ?? "" })}</p>
+          {LOCAL_BUILD && <p className="muted">{t("local.note")}</p>}
           {!DEMO && !INSTALLED && !host() && <p className="muted">{t("more.install")}</p>}
           {!LOCAL_BUILD && canLeave() && <Leave />}
           {!LOCAL_BUILD && !canLeave() && (

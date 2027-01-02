@@ -117,7 +117,7 @@ One menu for everything: the phone app has no second list, its subjects stand am
 | --- | --- |
 | Training | Gym and rest; in the phone app also Watch, Cardio machines and, with a server, Health data |
 | App | Language and units; Exercise pictures (figure, animations, room they take); AI assistant |
-| Your data | Connect a server (phone app without one) or Devices; Data and copies |
+| Your data | Your name; Connect a server (phone app without one) or Devices; Data and copies |
 | Who runs the server (administrator) | People on this server; Feedback on the app |
 | no title, last | About: version, privacy, source code, licences, and the phone app's own page with its version and test mode |
 

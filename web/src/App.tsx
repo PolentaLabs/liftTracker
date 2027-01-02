@@ -24,6 +24,7 @@ import { HeartPage } from "./views/Heart";
 import { History, WorkoutDetail } from "./views/History";
 import { Home } from "./views/Home";
 import { About, Data, Look, More, Pictures, Training } from "./views/More";
+import { YourName } from "./views/YourName";
 import { PeoplePage } from "./views/People";
 import { ExerciseProgress, Progress } from "./views/Progress";
 import { Questions } from "./views/Questions";
@@ -165,6 +166,7 @@ export function App() {
   else if (section === "more" && id === "gym") view = <GymPage key={route[2]} id={route[2]} />;
   else if (section === "more" && id === "coach") view = <CoachPage />;
   else if (section === "more" && id === "training") view = <Training />;
+  else if (section === "more" && id === "name") view = <YourName />;
   else if (section === "more" && id === "about") view = <About />;
   else if (section === "more" && id === "look") view = <Look />;
   else if (section === "more" && id === "pictures") view = <Pictures />;

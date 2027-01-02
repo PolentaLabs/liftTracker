@@ -16,5 +16,5 @@ test("locale choice and placeholders", () => {
   expect(pickLocale(undefined, ["de-DE", "it-IT", "en"])).toBe("it");
   expect(pickLocale("en", ["it-IT"])).toBe("en");
   expect(translate("it", "sync.pending", { n: 3 })).toBe("3 da inviare");
-  expect(translate("en", "more.user", { name: "alice" })).toBe("Signed in as alice");
+  expect(translate("en", "welcome.title", { name: "Alice" })).toBe("Done, Alice");
 });

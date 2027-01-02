@@ -26,6 +26,9 @@ test("a setting is found by its name, by its first letters and by what people ca
   expect(first("test mode", phone)).toBe("phoneApp");
   expect(first("spazio", alone)).toBe("space");
   expect(first("delete account", browser)).toBe("leave");
+  expect(first("nome", browser)).toBe("name");
+  expect(first("account", alone)).toBe("name");
+  expect(searchSettings("name", browser).map((f) => f.page)).toContain("name");
   expect(first("ermin", browser)).toBeUndefined();
   expect(searchSettings("  ", browser)).toEqual([]);
   expect(searchSettings("- ?", browser)).toEqual([]);
