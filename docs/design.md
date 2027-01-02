@@ -417,7 +417,7 @@ One rule for every page (`web/src/lib/keyboard.ts` and the block "Keyboard" of `
   A rest is not shown on the strip once the set after it is being recorded; for another set its time takes the place of the exercise.
   With another set to do the bar stays on that one. "Resume workout" on the home page opens the workout as always.
 - The list where an exercise is chosen is closed by the phone's back, like everything that covers the page.
-- "−" and "+" move a held set by 5 seconds. A set without a load reads "10 reps", never "0 kg".
+- "−" and "+" move a held set by one second, each side too; the number can also be typed. A set without a load reads "10 reps", never "0 kg".
 - "Per hand" can be chosen only for what has two loads, such as dumbbells: not for a bar, a machine, a cable or a band.
 - The page of a finished workout shows the result first (muscles, duration, sets, volume, records), then
   asks how it went. Pain is first a yes or no, and the scale from 1 to 10 comes only after yes: beside energy, where low is bad, a scale
