@@ -9,6 +9,8 @@ struct WorkoutScreen: View {
 
     let state: WorkoutScreenState
     let shown: WatchScreen
+    /// The workout finished here, for its line.
+    let ended: EndedHere?
     /// The rows of the list of the workout, while it is shown.
     let exercises: [ListRow]
     /// Nil without routines.
@@ -85,7 +87,10 @@ struct WorkoutScreen: View {
                     DimmedView(state: state, routine: routine, metrics: metrics)
                         .transition(.identity)
                 } else {
-                    screen(metrics)
+                    ZStack(alignment: .topLeading) { screen(metrics) }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        // What follows a finished workout comes in slowly.
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: shown == .finished)
                         .transition(.asymmetric(insertion: .opacity, removal: .identity))
                 }
             }
@@ -110,8 +115,8 @@ struct WorkoutScreen: View {
             workout(metrics)
         case .exercises:
             ExerciseList(state: state, rows: exercises, metrics: metrics)
-        case .blank:
-            Color.clear
+        case .finished:
+            FinishedView(ended: ended, metrics: metrics)
         case .saved:
             SavedView(metrics: metrics, onClose: actions.leaveSaved)
         case .list:

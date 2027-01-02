@@ -69,19 +69,26 @@ class FinishScreensTest {
 
     @Test
     fun thePhoneIsWaitedForBeforeSayingItIsKeptOnTheWatch() {
-        assertEquals(EndedScreen.WAITING, endedScreen(ended, false, 2_999L))
+        assertEquals(EndedScreen.FINISHED, endedScreen(ended, false, 2_999L))
         assertEquals(EndedScreen.SAVED, endedScreen(ended, false, 3_000L))
-        assertEquals(EndedScreen.NONE, endedScreen(ended.copy(acked = true), false, 3_000L))
         assertEquals(EndedScreen.NONE, endedScreen(ended.copy(deleted = true), false, 3_000L))
         assertEquals(EndedScreen.NONE, endedScreen(ended, true, 3_000L))
         assertEquals(EndedScreen.NONE, endedScreen(null, false, 3_000L))
+    }
+
+    @Test
+    fun whatWasTrainedIsKeptOnceTheWorkoutIsGone() {
+        val done = state(null, WorkoutState(ended = ended.copy(doneSets = 18, trainedMin = 52L)))
+        assertEquals(18, done.doneSets)
+        assertEquals(52L, done.trainedMin)
+        assertEquals(1, state(view, WorkoutState(ended = ended.copy(doneSets = 18))).doneSets)
     }
 
     /** Nothing else may change meanwhile: the state itself has to. */
     @Test
     fun theWaitForThePhoneEndsWithTheClock() {
         val done = WorkoutState(ended = ended)
-        assertEquals(EndedScreen.WAITING, state(null, done, 2_999L).ended)
+        assertEquals(EndedScreen.FINISHED, state(null, done, 2_999L).ended)
         assertEquals(EndedScreen.SAVED, state(null, done, 3_000L).ended)
     }
 
@@ -102,5 +109,39 @@ class FinishScreensTest {
         assertEquals(true, closesScreen(null, null, ended.copy(acked = true)))
         assertEquals(false, closesScreen("w", null, ended.copy(deleted = true, acked = true)))
         assertEquals(true, closesScreen("x", null, ended))
+    }
+}
+
+/** "Workout finished", and when the screen closes after it. */
+class FinishedTest {
+    private val ended = EndedHere("w", seq = 2, deleted = false, waitUntilElapsedMs = 3_000L)
+
+    @Test
+    fun finishedIsSaidAlsoWhenThePhoneAnswersSoonerAndUntilTheScreenIsGone() {
+        assertEquals(EndedScreen.FINISHED, endedScreen(ended.copy(acked = true), false, 0L))
+        assertEquals(EndedScreen.FINISHED, endedScreen(ended.copy(acked = true), false, 10_000L))
+    }
+
+    @Test
+    fun onlyAWorkoutFinishedHereThatThePhoneHasIsSaidBeforeClosing() {
+        assertEquals(3_000L, finishedUntil(ended.copy(acked = true)))
+        assertNull(finishedUntil(ended))
+        assertNull(finishedUntil(ended.copy(acked = true, deleted = true)))
+        assertNull(finishedUntil(null))
+    }
+
+    @Test
+    fun unseenItClosesAtOnceAndAnotherWorkoutKeepsTheScreen() {
+        assertEquals(Farewell.SAYING, farewell(hasWorkout = false, seen = true, faded = false))
+        assertEquals(Farewell.CLOSE, farewell(hasWorkout = false, seen = true, faded = true))
+        assertEquals(Farewell.CLOSE, farewell(hasWorkout = false, seen = false, faded = false))
+        assertEquals(Farewell.STAY, farewell(hasWorkout = true, seen = true, faded = true))
+        assertEquals(Farewell.STAY, farewell(hasWorkout = true, seen = false, faded = false))
+    }
+
+    @Test
+    fun theMinutesAreWholeAndUnknownWithoutAStart() {
+        assertEquals(52L, trainedMin(1_000L, 1_000L + 52 * 60_000L + 59_999L))
+        assertNull(trainedMin(null, 1_000L))
     }
 }

@@ -360,7 +360,8 @@ workout" in the watch's More, on by default).
   its switch is off. The address carries no data: the workout comes with the snapshot.
 - **Closing.** When the workout ends, finished or discarded on the phone, or is abandoned, the workout screen
   closes by itself and the watch face is back. The service goes on: it still sends what is left. Opened by hand
-  without a workout, the screen stays.
+  without a workout, the screen stays. Finished on the watch, it first says so for 2.5 s, also when the phone has the `end`
+  sooner; without the phone's answer by then it says that the workout is kept on the watch.
 - Otherwise the phone changes nothing: it looks for the watch from the start of a workout, as before.
 
 ## Change log

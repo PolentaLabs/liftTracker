@@ -79,6 +79,29 @@ struct CompleteView: View {
     }
 }
 
+/// The workout has just been finished here: said for a moment, with nothing to press.
+struct FinishedView: View {
+    let ended: EndedHere?
+    let metrics: Metrics
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "checkmark")
+                .font(.system(size: metrics.size.width * 0.16, weight: .bold))
+                .foregroundStyle(Palette.ok)
+                .accessibilityHidden(true)
+            TitleAndText(title: Strings.text("finished_title"), text: sets, metrics: metrics)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var sets: String {
+        guard let ended else { return "" }
+        return ended.trainedMin.map { Strings.count("complete_sets_in_minutes", ended.doneSets, $0) }
+            ?? Strings.count("complete_sets", ended.doneSets, 0)
+    }
+}
+
 /// The finished workout is on the watch only: said until the phone has it.
 struct SavedView: View {
     let metrics: Metrics

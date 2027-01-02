@@ -51,6 +51,7 @@
 "complete_sets_in_minutes" = "%1$d sets in %2$d min";
 "complete_sets_in_minutes_one" = "%1$d set in %2$d min";
 "complete_finish" = "Finish";
+"finished_title" = "Workout finished";
 "saved_title" = "Workout saved on the watch";
 "saved_text" = "Open liftTracker on your iPhone, with the watch nearby, to have it there too.";
 "saved_close" = "Close";

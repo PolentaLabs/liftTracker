@@ -7,11 +7,15 @@ import LiftTrackerCore
 enum DemoWorkout {
     static func state(_ name: String, nowMs: Int64) -> WorkoutState {
         if name == "none" { return WorkoutState(connected: true) }
-        if ["home", "home-long", "home-one", "list", "picked", "saved", "dimmed-home"].contains(name) {
+        if ["home", "home-long", "home-one", "list", "picked", "saved", "finished", "dimmed-home"].contains(name) {
             var state = WorkoutState()
             state.routines = routines(name)
             if name == "saved" {
                 state.ended = EndedHere(workoutId: "demo", seq: 9, deleted: false, waitUntilElapsedMs: 0)
+            }
+            if name == "finished" {
+                state.ended = EndedHere(workoutId: "demo", seq: 9, deleted: false, waitUntilElapsedMs: 200_000,
+                                        doneSets: 18, trainedMin: 52)
             }
             return state
         }

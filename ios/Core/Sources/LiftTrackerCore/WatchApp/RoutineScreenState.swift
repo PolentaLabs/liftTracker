@@ -87,17 +87,24 @@ public struct EndedHere: Equatable, Sendable {
     public var seq: Int64
     /// Without a set done: thrown away.
     public var deleted: Bool
-    /// Until when (monotonic) the phone is waited for before saying it is kept on the watch.
+    /// Until when (monotonic) "Workout finished" is shown, while the phone is waited for.
     public var waitUntilElapsedMs: Int64
     /// The phone has the `end`.
     public var acked = false
+    /// For the line of "Workout finished".
+    public var doneSets: Int
+    /// Nil when the start is not known.
+    public var trainedMin: Int?
 
-    public init(workoutId: String, seq: Int64, deleted: Bool, waitUntilElapsedMs: Int64, acked: Bool = false) {
+    public init(workoutId: String, seq: Int64, deleted: Bool, waitUntilElapsedMs: Int64, acked: Bool = false,
+                doneSets: Int = 0, trainedMin: Int? = nil) {
         self.workoutId = workoutId
         self.seq = seq
         self.deleted = deleted
         self.waitUntilElapsedMs = waitUntilElapsedMs
         self.acked = acked
+        self.doneSets = doneSets
+        self.trainedMin = trainedMin
     }
 
     /// After `queue` dropped what the phone acknowledged.
@@ -110,15 +117,16 @@ public struct EndedHere: Equatable, Sendable {
 
 public enum EndedScreen: Equatable, Sendable {
     case none
-    /// A moment for the phone to answer.
-    case waiting
+    /// "Workout finished", for a moment, whether the phone has answered or not.
+    case finished
     /// "Workout saved on the watch".
     case saved
 }
 
 public func endedScreen(_ ended: EndedHere?, hasWorkout: Bool, nowElapsedMs: Int64) -> EndedScreen {
-    guard let ended, !hasWorkout, !ended.deleted, !ended.acked else { return .none }
-    return nowElapsedMs < ended.waitUntilElapsedMs ? .waiting : .saved
+    guard let ended, !hasWorkout, !ended.deleted else { return .none }
+    if nowElapsedMs < ended.waitUntilElapsedMs { return .finished }
+    return ended.acked ? .none : .saved
 }
 
 /// Which of the screens of the watch app is up.
@@ -129,8 +137,8 @@ public enum WatchScreen: Equatable, Sendable {
     case workout
     /// The list of the workout, only to look at.
     case exercises
-    /// A moment for the phone to answer.
-    case blank
+    /// "Workout finished", for a moment.
+    case finished
     case saved
     case list
     case routine
@@ -144,7 +152,7 @@ public func watchScreen(_ state: WorkoutScreenState, asked: Bool, exercises: Boo
     }
     if state.permissionMissing { return .workout }
     switch state.ended {
-    case .waiting: return .blank
+    case .finished: return .finished
     case .saved: return .saved
     case .none: break
     }

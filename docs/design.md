@@ -495,6 +495,8 @@ One rule for every page (`web/src/lib/keyboard.ts` and the block "Keyboard" of `
   routines" ("Altre schede") above it opens the list; a tap there opens that routine, and starts nothing. Swiping right goes back.
 - During a workout a swipe to the right asks "Finish the workout?" ("Terminare l'allenamento?"), with "Finish and save" in the middle and "Go on" at the
   bottom, as for a recording. Without a set done it offers to delete it. A line says so for 6 s at each workout, until the person has done it once. With all sets done "Finish" is the button at the bottom.
+- A workout finished on the watch never goes at once: a check mark with "Workout finished" ("Allenamento terminato"), the sets done and the minutes stays
+  for 2.5 s, then fades away in 0.6 s. Only then does the app close on Wear OS, or the next routine come back on Apple Watch. With the wrist down it closes without the fade. A workout deleted without a set done has no such screen.
 - Finished without the phone, the watch says that the workout is saved there and arrives when the phone app is opened nearby.
 - The button at the bottom is always the small edge button of Wear OS, the same shape on every screen.
 - The watch app has one icon in the app list. The heart rate strap opens from "More" ("Altro"), only without

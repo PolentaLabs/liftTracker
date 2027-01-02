@@ -32,6 +32,7 @@ struct DemoView: View {
                 state: state,
                 shown: watchScreen(state, asked: name == "finish" || name == "delete",
                                    exercises: name.hasPrefix("exercises"), routine: routine == nil ? nil : nav),
+                ended: stored.ended,
                 exercises: stored.view.map(WatchList.rows) ?? [],
                 routine: routine,
                 canGoBack: nav.back() != nil,

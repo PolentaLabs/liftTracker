@@ -636,10 +636,25 @@ struct WatchWorkoutControllerTests {
         watch.isReachable = true
         controller.confirm(load: 22, reps: 9)
         controller.end(workout: controller.state.view!.workout.id)
-        #expect(controller.screenState().ended == .waiting)
-        time.advance(2_000)
+        #expect(controller.screenState().ended == .finished)
+        #expect(controller.state.ended?.doneSets == 1)
+        #expect(controller.state.ended?.trainedMin == 0)
+        time.advance(2_499)
+        #expect(controller.screenState().ended == .finished)
+        time.advance(1)
         #expect(controller.screenState().ended == .saved)
         controller.leftFront()
+        #expect(controller.screenState().ended == .none)
+    }
+
+    @Test func aFinishedWorkoutIsSaidAlsoWhenThePhoneAnswersAtOnce() {
+        let controller = begun()
+        watch.isReachable = true
+        controller.confirm(load: 22, reps: 9)
+        controller.end(workout: controller.state.view!.workout.id)
+        controller.receive(snapshot: snapshot(nil, acks: 3), version: 1)
+        #expect(controller.screenState().ended == .finished)
+        time.advance(2_500)
         #expect(controller.screenState().ended == .none)
     }
 

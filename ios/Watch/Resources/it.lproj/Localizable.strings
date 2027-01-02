@@ -51,6 +51,7 @@
 "complete_sets_in_minutes" = "%1$d serie in %2$d min";
 "complete_sets_in_minutes_one" = "%1$d serie in %2$d min";
 "complete_finish" = "Termina";
+"finished_title" = "Allenamento terminato";
 "saved_title" = "Allenamento salvato sull'orologio";
 "saved_text" = "Apri liftTracker sull'iPhone, con l'orologio vicino, per averlo anche lì.";
 "saved_close" = "Chiudi";
