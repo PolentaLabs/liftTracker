@@ -33,6 +33,13 @@ export function answerInPage(answer: typeof inPage, media: typeof mediaInPage): 
   mediaInPage = media;
 }
 
+let keptHere: ((path: string) => Promise<Response | null>) | null = null;
+
+/** Animations taken in advance from the server are looked for on the device first (docs/api.md, "Kept on a device"). */
+export function lookHereFirst(find: typeof keptHere): void {
+  keptHere = find;
+}
+
 export async function request<T>(
   /** Null only for what a device asks before it is connected (docs/api.md, "Access"). */
   token: string | null,
@@ -130,16 +137,24 @@ export interface FetchedMedia {
   views: MediaView[];
 }
 
+/** What the server is asked for; without a side it chooses the main one. */
+export function mediaPath(ref: string, asked: { view?: MediaView | undefined; style?: AnimationStyle | undefined; gear?: AnimationGear | undefined; model?: FigureModel | undefined }): string {
+  const query = new URLSearchParams(Object.entries(asked).flatMap(([key, value]) => (value ? [[key, value]] : []))).toString();
+  return `/api/v1/media/${encodeURIComponent(ref)}${query && `?${query}`}`;
+}
+
+async function readMedia(response: Response): Promise<FetchedMedia> {
+  const sides = (value: string | null) => (value ?? "").split(",").filter((v): v is MediaView => v === "front" || v === "back");
+  return { blob: await response.blob(), view: sides(response.headers.get("X-Media-View"))[0] ?? null, views: sides(response.headers.get("X-Media-Views")) };
+}
+
 export async function fetchMedia(token: string, ref: string, view?: MediaView, style?: AnimationStyle, gear?: AnimationGear, model?: FigureModel): Promise<FetchedMedia | null> {
   if (token === LOCAL_TOKEN) return (await mediaInPage?.(ref, view, gear, model)) ?? null;
+  const kept = await keptHere?.(mediaPath(ref, { style, gear, model })).catch(() => null);
+  if (kept && (!view || view === kept.headers.get("X-Media-View"))) return readMedia(kept);
   try {
-    const query = new URLSearchParams({ ...(view && { view }), ...(style && { style }), ...(gear && { gear }), ...(model && { model }) }).toString();
-    const response = await fetch(`/api/v1/media/${encodeURIComponent(ref)}${query && `?${query}`}`, {
-      headers: { Authorization: `Bearer ${token}`, ...otherHeader() },
-    });
-    if (!response.ok) return null;
-    const sides = (value: string | null) => (value ?? "").split(",").filter((v): v is MediaView => v === "front" || v === "back");
-    return { blob: await response.blob(), view: sides(response.headers.get("X-Media-View"))[0] ?? null, views: sides(response.headers.get("X-Media-Views")) };
+    const response = await fetch(mediaPath(ref, { view, style, gear, model }), { headers: { Authorization: `Bearer ${token}`, ...otherHeader() } });
+    return response.ok ? await readMedia(response) : null;
   } catch {
     return null;
   }

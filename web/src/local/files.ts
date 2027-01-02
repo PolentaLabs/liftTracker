@@ -4,8 +4,12 @@
 export interface Files {
   match: (url: string) => Promise<Response | undefined>;
   put: (url: string, response: Response) => Promise<void>;
+  remove: (url: string) => Promise<unknown>;
   urls: () => Promise<string[]>;
 }
+
+/** Whether this device takes the animations of the routines in advance: "on", "off", or the default of the app. */
+export const AHEAD = "animations.ahead";
 
 const NAME = "animations";
 const STORE = "files";
@@ -18,6 +22,7 @@ interface Row {
 const inCache = (cache: Cache): Files => ({
   match: (url) => cache.match(url),
   put: (url, response) => cache.put(url, response),
+  remove: (url) => cache.delete(url),
   urls: async () => (await cache.keys()).map((r) => r.url),
 });
 
@@ -38,6 +43,7 @@ function inDatabase(db: IDBDatabase): Files {
       const row: Row = { body: await response.arrayBuffer(), headers: [...response.headers] };
       await run("readwrite", (s) => s.put(row, url));
     },
+    remove: (url) => run("readwrite", (s) => s.delete(url)),
     urls: async () => (await run("readonly", (s) => s.getAllKeys())).map(String),
   };
 }

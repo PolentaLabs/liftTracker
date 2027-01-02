@@ -5,6 +5,7 @@ import json
 import re
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Query, Request, Response
@@ -163,6 +164,15 @@ def add_hub_routes(
         folder = settings.user_media_dir / user_id
         return next(iter(sorted(folder.glob(f"{exercise_id}.*"))), None) if folder.is_dir() else None
 
+    def send_file(request: Request, path: Path, headers: dict[str, str]) -> Response:
+        """The file, or `304` to a device that already has it (docs/api.md, "Exercise media")."""
+        response = FileResponse(path, headers=headers, stat_result=path.stat())
+        etag = response.headers["etag"]
+        # A proxy may have marked it as weak.
+        if request.headers.get("if-none-match", "").removeprefix("W/") == etag:
+            return Response(status_code=304, headers={**headers, "ETag": etag})
+        return response
+
     def animations() -> dict[str, dict[str, Any]]:
         folder = settings.animations_dir
         try:
@@ -179,13 +189,14 @@ def add_hub_routes(
         return [style for style, sub in ANIMATION_STYLES.items() if next((folder / sub).glob("*.webp"), None)]
 
     def animation(
+        request: Request,
         user_id: str,
         exercise_id: str,
         view: str | None,
         style: str | None,
         gear: str | None,
         model: str | None,
-    ) -> FileResponse | None:
+    ) -> Response | None:
         """The shipped animation of an exercise: by catalog id, or by the name of a custom exercise.
 
         An exercise that lacks the style asked for is shown in the one it has, and one that exists on a
@@ -240,34 +251,35 @@ def add_hub_routes(
                 "X-Media-Style": used,
                 "X-Media-Model": who_shown,
             }
-            return FileResponse(folder / sub / f"{key}-{shown}.webp", headers=headers)
+            return send_file(request, folder / sub / f"{key}-{shown}.webp", headers)
         return None
 
     @app.get("/api/v1/media/{media_ref}")
     def get_media(
         media_ref: str,
+        request: Request,
         who: Who,
         view: str | None = None,
         style: str | None = None,
         gear: str | None = None,
         model: str | None = None,
-    ) -> FileResponse:
+    ) -> Response:
         """The user's own clip for an exercise id, else the installed file, else the shipped animation."""
         if not MEDIA_RE.match(media_ref):
             raise api_error(404, "not_found", "media not found")
         own = user_media(who.user_id, media_ref.lower()) if UUID_RE.match(media_ref) else None
         if own is not None:
-            return FileResponse(own, headers={"Cache-Control": "private, max-age=3600"})
+            return send_file(request, own, {"Cache-Control": "private, max-age=3600"})
         name = media_index().get(media_ref.lower(), media_ref)
         path = settings.media_dir / name
         if not MEDIA_RE.match(name) or name == "media.json" or not path.is_file():
             shipped = None
             if UUID_RE.match(media_ref):
-                shipped = animation(who.user_id, media_ref.lower(), view, style, gear, model)
+                shipped = animation(request, who.user_id, media_ref.lower(), view, style, gear, model)
             if shipped is None:
                 raise api_error(404, "not_found", "media not found")
             return shipped
-        return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
+        return send_file(request, path, {"Cache-Control": "private, max-age=86400"})
 
     @app.put("/api/v1/exercises/{exercise_id}/media")
     async def put_media(exercise_id: str, request: Request, who: Who) -> dict[str, Any]:

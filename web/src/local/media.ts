@@ -7,10 +7,9 @@ import type { FetchedMedia, MediaView } from "../lib/api";
 import { figureModel } from "../lib/art";
 import { getState, subscribe } from "../lib/store";
 import type { AnimationGear, Exercise, FigureModel } from "../lib/types";
-import { deleteFiles, type Files, openFiles } from "./files";
+import { AHEAD, deleteFiles, type Files, openFiles } from "./files";
 
 const BASE = import.meta.env.VITE_ANIMATIONS;
-const AHEAD = "animations.ahead";
 
 const MARK = "X-Version";
 
@@ -99,7 +98,7 @@ export function setAhead(on: boolean): void {
 }
 
 /** A phone that says it is on mobile data waits; an iPhone does not say. */
-function spareData(): boolean {
+export function spareData(): boolean {
   const connection = (navigator as { connection?: { type?: string; saveData?: boolean } }).connection;
   return connection?.type === "cellular" || connection?.saveData === true;
 }

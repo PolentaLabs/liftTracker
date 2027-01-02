@@ -263,6 +263,15 @@ def test_shipped_animation_by_catalog_id_and_by_custom_name(env):
         "front,back",
     )
     assert client.get(f"/api/v1/media/{BENCH}?view=front", headers=h["alice"]).content == b"bench-press-front"
+    # A device that keeps it asks whether it has changed, without taking it again.
+    etag = main.headers["etag"]
+    for known in (etag, f"W/{etag}"):
+        same = client.get(f"/api/v1/media/{BENCH}", headers=h["alice"] | {"If-None-Match": known})
+        assert (same.status_code, same.content, same.headers["etag"]) == (304, b"", etag)
+    (folder / "bench-press-back.webp").write_bytes(b"corrected")
+    renewed = client.get(f"/api/v1/media/{BENCH}", headers=h["alice"] | {"If-None-Match": etag})
+    assert (renewed.status_code, renewed.content) == (200, b"corrected")
+    (folder / "bench-press-back.webp").write_bytes(b"bench-press-back")
     assert client.get(f"/api/v1/media/{BENCH}").status_code == 401
     made = client.put(
         f"/api/v1/exercises/{own}", json={"id": own, "name_en": "Curl 21", "updated_at": T1}, headers=h["alice"]

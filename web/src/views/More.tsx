@@ -16,7 +16,7 @@ import type { AnimationStyle, FigureModel, Profile } from "../lib/types";
 import { garminThroughServer } from "../lib/watch-link";
 import { DEFAULT_REST_S } from "../lib/workout";
 import { openServer } from "../local/hand";
-import { AnimationsCard } from "./Animations";
+import { AnimationsCard, KeptAnimations } from "./Animations";
 import { BackupCard } from "./Backup";
 import { Leave, UploadPhone } from "./Leave";
 import { ImportHistory } from "./ImportHistory";
@@ -325,6 +325,7 @@ export function Pictures() {
         </label>
       )}
       {LOCAL_BUILD && <AnimationsCard />}
+      {SERVER && <KeptAnimations />}
     </Page>
   );
 }

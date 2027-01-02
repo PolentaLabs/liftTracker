@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from "vitest";
-import { animationFile, type AnimationIndex, animationOf, filesAhead } from "./animations";
+import { animationFile, type AnimationIndex, animationOf, filesAhead, pathsAhead } from "./animations";
 import type { Exercise, Routine } from "./types";
 
 const index: AnimationIndex = {
@@ -36,4 +36,11 @@ test("ahead of time only the main side of what is in a routine", () => {
   expect(filesAhead(index, [routine(["s", "n", "s", "gone"]), routine(["s"])], exercises, () => "home", "woman")).toEqual(["3d-woman/squat-back.webp"]);
   expect(filesAhead(index, [routine(["s"], "2026-01-01")], exercises, () => "home", "man")).toEqual([]);
   expect(animationFile("squat", "front", "man")).toBe("3d/squat-front.webp");
+});
+
+test("with a server, each exercise of the routines once, then the media installed for it", () => {
+  const exercises = new Map([exercise({ id: "s" }), exercise({ id: "m", media_ref: "m.webp" }), exercise({ id: "unused" })].map((e) => [e.id, e]));
+  const routine = (ids: string[], deleted_at?: string) => ({ deleted_at, content: { exercises: ids.map((exercise_id) => ({ exercise_id })) } }) as unknown as Routine;
+  const routines = [routine(["s", "m", "gone"]), routine(["s"]), routine(["unused"], "2026-01-01")];
+  expect(pathsAhead(routines, exercises, (ref, e) => (e ? `${ref}?own` : ref))).toEqual([["s?own"], ["m?own", "m.webp"]]);
 });

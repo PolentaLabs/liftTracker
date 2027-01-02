@@ -432,6 +432,20 @@ without it the profile's `animation_gears` for that exercise decides, then its `
 is asked, unless its entry says `"gear": "home"`: a built-in exercise is then not sent to who asks for the machine.
 Without the folder the fallback is simply absent.
 
+Every answer carries an `ETag`; with `If-None-Match` a file that has not changed is `304`, without its content.
+
+**Kept on a device.** For who trains without a network, the web app can keep the animations of the person's routines on the device
+(Settings, Exercise pictures, "Animations on this device"). Off by default, chosen on each device:
+
+- It takes the main side of every exercise in a routine, about 1 MB each, one after the other, from the person's own server, with the figure, style and
+  equipment of the profile. On mobile data, where the browser says so, it waits for Wi-Fi or for the person to ask.
+- When a routine changes, the new ones are taken and those in no routine any more are deleted. Once after each start, and then once a day, it asks with
+  `If-None-Match` whether one was corrected.
+- They are shown from the device first. Any other exercise, and the other side, still need the server.
+- Turning it off, after a question, or signing out deletes them. The page on someone else neither uses nor changes them.
+
+They are in Cache Storage, or in a database where there is none, as in `local-mode.md`. The app without a server takes its own from the public site.
+
 ## Gyms
 
 `GET /api/v1/gyms` lists the gyms the user owns plus the shared ones;
@@ -797,3 +811,4 @@ sent. `PUT /watch-routines`: the routines the watch can start. The user's own de
 - 0.35 (2026-12-30): `watch-routines`; `begun`, `routines` and `prepared` of `watch-workout`.
 - 0.36 (2026-12-31): the link to connect opens the iPhone app too.
 - 0.37 (2026-12-31): invitations.
+- 0.38 (2027-01-02): `ETag` and `304` of exercise media; animations kept on a device.

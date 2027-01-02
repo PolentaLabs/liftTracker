@@ -42,3 +42,16 @@ export function filesAhead(index: AnimationIndex, routines: Iterable<Routine>, e
   }
   return [...files];
 }
+
+/** With a server: where to ask for the animation of every exercise in a routine, and then for the media installed there. */
+export function pathsAhead(routines: Iterable<Routine>, exercises: Map<string, Exercise>, path: (ref: string, exercise?: Exercise) => string): string[][] {
+  const found = new Map<string, string[]>();
+  for (const r of routines) {
+    if (r.deleted_at) continue;
+    for (const { exercise_id } of r.content.exercises) {
+      const exercise = exercises.get(exercise_id);
+      if (exercise) found.set(exercise_id, [path(exercise_id, exercise), ...(exercise.media_ref ? [path(exercise.media_ref)] : [])]);
+    }
+  }
+  return [...found.values()];
+}
