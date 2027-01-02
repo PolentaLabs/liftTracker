@@ -32,4 +32,6 @@ for bundle in "$app" "$app/Watch/LiftTrackerWatch.app"; do
   codesign -d --entitlements - --xml "$bundle" 2>/dev/null | grep -q com.apple.developer.healthkit ||
     { echo "Apple Health is missing in $(basename "$bundle"): tick HealthKit on its identifier (docs/releasing.md)"; exit 1; }
 done
+codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q com.apple.developer.associated-domains ||
+  { echo "Links cannot open the app: tick Associated Domains on its identifier (docs/releasing.md)"; exit 1; }
 xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$APPSTORE_KEY_ID" --apiIssuer "$APPSTORE_ISSUER_ID"

@@ -3,10 +3,13 @@ import Foundation
 
 /// The kinds of `lifttracker://<kind>/<data>` link that open a page (docs/app-host.md).
 private let linkKinds = ["routine", "coach", "join"]
+/// The public page of a shared routine: the phone opens its links in the app (docs/app-host.md).
+private let publicRoutine = "https://polentalabs.github.io/liftTracker/app/#/routine/"
 
 /// The page's hash path for a link, or nil for anything that is not exactly such a link.
 public func linkPath(_ link: String) -> String? {
     let scheme = "lifttracker://"
+    if link.hasPrefix(publicRoutine) { return linkPath("\(scheme)routine/\(link.dropFirst(publicRoutine.count))") }
     guard link.hasPrefix(scheme) else { return nil }
     let parts = link.dropFirst(scheme.count).split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)
     guard parts.count == 2, linkKinds.contains(String(parts[0])),

@@ -14,6 +14,24 @@ class AppLinkTest {
     }
 
     @Test
+    fun theLinkOfThePublicPageGivesThePagesPathOfARoutine() {
+        val page = "https://polentalabs.github.io/liftTracker/app/"
+        assertEquals("/routine/zAZaz09_-", linkPath("$page#/routine/zAZaz09_-"))
+        val refused =
+            listOf(
+                page,
+                "$page#/routine/",
+                "$page#/coach/abcdefgh",
+                "$page#/join/abcdefgh",
+                "$page#/routine/abcdefgh/copy",
+                "https://polentalabs.github.io.example.org/liftTracker/app/#/routine/abcdefgh",
+                "https://example.org/liftTracker/app/#/routine/abcdefgh",
+                "http://polentalabs.github.io/liftTracker/app/#/routine/abcdefgh",
+            )
+        refused.forEach { assertNull(it, linkPath(it)) }
+    }
+
+    @Test
     fun anInvitationOfACoachGivesThePagesPath() {
         val data = "7KQ4-M2XD-aHR0cHM6Ly9saWZ0LmV4YW1wbGUub3Jn"
         assertEquals("/coach/$data", linkPath("lifttracker://coach/$data"))

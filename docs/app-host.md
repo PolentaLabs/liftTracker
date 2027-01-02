@@ -102,6 +102,10 @@ For a phone kept on vibrate, where the sound of a notification is not heard. And
 
 `lifttracker://routine/<data>` opens the page at `#/routine/<data>` (`shared-routine.md`): the routine someone shared, to look at
 before it is added. The public page offers it with "Open in the liftTracker app".
+`https://polentalabs.github.io/liftTracker/app/#/routine/<data>`, the link people send, does the same without the page in between: the
+phone opens the app at once when the host names it in `/.well-known/apple-app-site-association` (iPhone) and `/.well-known/assetlinks.json`
+(Android). Both files are in the repository of the root of that host, outside this one. Any other address of the public page only opens the app
+on Android, and the browser on an iPhone. Inside some chat apps the page may still open: its button stays.
 `lifttracker://coach/<code>-<server>` opens `#/coach/<code>-<server>`: the invitation of a coach (`api.md`, "Groups"), to read before accepting.
 `lifttracker://join/<data>` opens `#/join/<data>`: the gym of an invitation (`api.md`, "Invitations"), for who already keeps their workouts in the app.
 

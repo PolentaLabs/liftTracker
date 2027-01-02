@@ -187,7 +187,7 @@ year. Everything happens in the browser; no Mac is needed.
 
    | Bundle ID | Capability to tick |
    | --- | --- |
-   | `io.github.lifttracker.ios` | HealthKit |
+   | `io.github.lifttracker.ios` | HealthKit, Associated Domains |
    | `io.github.lifttracker.ios.watchkitapp` | HealthKit |
    | `io.github.lifttracker.ios.widgets` | none |
 
