@@ -403,9 +403,9 @@ function SetRow(props: {
   const steps: Record<Column, ((by: 1 | -1) => void) | null> = {
     load: (by) => onChange({ load_kg: stepLoad(props.loads, s.load_kg, by, props.stepKg) }),
     reps: (by) => onChange({ reps: Math.max(0, (s.reps ?? 0) + by) }),
-    time: (by) => onChange({ duration_s: Math.max(0, (s.duration_s ?? 0) + (minutes ? 60 : 5) * by) || null }),
-    timeRight: (by) => onChange({ duration_right_s: Math.max(0, (s.duration_right_s ?? 0) + 5 * by) }),
-    timeLeft: (by) => onChange({ duration_left_s: Math.max(0, (s.duration_left_s ?? 0) + 5 * by) }),
+    time: (by) => onChange({ duration_s: Math.max(0, (s.duration_s ?? 0) + (minutes ? 60 : 1) * by) || null }),
+    timeRight: (by) => onChange({ duration_right_s: Math.max(0, (s.duration_right_s ?? 0) + by) }),
+    timeLeft: (by) => onChange({ duration_left_s: Math.max(0, (s.duration_left_s ?? 0) + by) }),
     distance: null,
   };
   const sideField = (side: "timeRight" | "timeLeft", key: "duration_right_s" | "duration_left_s") => (
