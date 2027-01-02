@@ -148,6 +148,7 @@ There are two levels of sharing, both off until the person turns them on.
 
 - **Friends** see each other: two people who both share as friends with the same group. Who does not share does not
   see the others either, so everyone sees who can look at them.
+  How the person felt is never theirs to see: no `feedback`, and no `rir` or `rpe` in the sets of a workout, also for their assistant.
   Each person chooses, for all their friends, three things more. What is off is taken out by the server from every answer:
   - `heart_rate` (on at first): heart rate of workouts and cardio sessions, with the range that was held.
   - `routine_notes` (on at first): notes of a routine and of its exercises, also in the workouts done with it.

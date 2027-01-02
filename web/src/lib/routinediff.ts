@@ -59,6 +59,10 @@ export function setsText(sets: RoutineSet[], u: Units, say: Say, eachSide = fals
   return groups.map((g) => `${g.n} × ${g.text}`).join(", ");
 }
 
+/** The working sets of an exercise whose rest is said beside them: a set says its own only when it is another. */
+export const workingSets = (e: RoutineExercise): RoutineSet[] =>
+  e.sets.filter((s) => s.set_type !== "warmup").map((s) => (s.rest_s === e.rest_s ? { ...s, rest_s: null } : s));
+
 const warmups = (e: RoutineExercise) => e.sets.filter((s) => s.set_type === "warmup");
 const working = (e: RoutineExercise) => e.sets.filter((s) => s.set_type !== "warmup");
 
