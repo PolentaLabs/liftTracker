@@ -28,6 +28,7 @@ import { countOf, useFeedback } from "./Feedback";
 const DEMO = import.meta.env.MODE === "demo";
 /** Opened from its own icon, or inside the phone app: nothing left to install. */
 const INSTALLED = matchMedia("(display-mode: standalone)").matches;
+const installs = () => !DEMO && !INSTALLED && !host();
 
 /** Changes some choices of the profile. */
 export function useProfile(): [Profile, (patch: Partial<Profile>) => void] {
@@ -67,6 +68,7 @@ function useWho(readable: boolean): Who {
     beeps: Boolean(around?.restBeep),
     leaves: canLeave(),
     waits: phoneWaits(),
+    installs: installs(),
   };
 }
 
@@ -120,11 +122,11 @@ export function More() {
     name: state.me?.name || t("name.none"),
     connect: t("local.connectHelp"),
     devices: t("devices.help"),
-    data: trouble ? syncText : t(LOCAL_BUILD ? "more.dataLocal" : DEMO ? "more.sync" : "more.dataHelp"),
+    data: trouble ? syncText : t(LOCAL_BUILD ? "more.dataLocal" : DEMO ? "more.sync" : who.admin ? "more.dataHelp" : "more.dataMember"),
     people: t("people.serverHelp"),
     feedback: feedback ? (toRead > 0 ? t("said.count", { n: toRead }) : t("said.none")) : noFeedback ? t("said.offline") : "\u00a0",
     vitals: t("more.healthIn"),
-    about: t("about.help"),
+    about: t(who.installs ? "about.helpInstall" : "about.help"),
     disconnect: t("phone.leaveHelp"),
   };
   const found = searchSettings(find, who);
@@ -172,7 +174,6 @@ export function More() {
             );
           })}
           {LOCAL_BUILD && <p className="muted">{t("local.note")}</p>}
-          {!DEMO && !INSTALLED && !host() && <p className="muted">{t("more.install")}</p>}
           {!LOCAL_BUILD && canLeave() && <Leave />}
           {!LOCAL_BUILD && !canLeave() && (
             <button
@@ -335,6 +336,13 @@ export function About() {
   return (
     <Page title={t("about.title")} back="/more" narrow>
       <p {...at("version")}>{t("about.version", { n: import.meta.env.VITE_VERSION })}</p>
+      {installs() && (
+        <>
+          <h2 {...at("install")}>{t("more.installTitle")}</h2>
+          <p>{t("more.install")}</p>
+          {SERVER && <p className="muted">{t("more.installHttps")}</p>}
+        </>
+      )}
       {app.has("app") && (
         <div {...at("phoneApp")} className="rows">
           <Line title={t("about.phone")} about={t("about.phoneHelp")} onOpen={() => host()?.settingsShow?.("app")} />

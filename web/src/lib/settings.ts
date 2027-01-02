@@ -31,6 +31,8 @@ export interface Who {
   leaves: boolean;
   /** This phone holds data that are not on the server. */
   waits: boolean;
+  /** In a browser, where the app can still be installed. */
+  installs: boolean;
 }
 
 interface Entry {
@@ -106,6 +108,7 @@ const settings = {
   erase: { page: "data", title: "backup.erase", words: "reset delete elimina remove rimuovi", when: (who) => who.local },
   addPerson: { page: "people", title: "people.title", words: "add aggiungi invite invita invitation invito qr link poster sign cartello member membro delete elimina" },
   groups: { page: "people", title: "people.groups", words: "friends amici family famiglia coach" },
+  install: { page: "about", title: "more.installTitle", words: "home screen schermata add aggiungi icon icona browser iphone android download scarica", when: (who) => who.installs },
   version: { page: "about", title: "about.versionTitle", words: "update aggiornamento number numero" },
   privacy: { page: "about", title: "about.privacy", words: "gdpr policy informativa data dati" },
   licences: { page: "about", title: "about.licences", words: "source sorgente github agpl font typeface carattere open" },
