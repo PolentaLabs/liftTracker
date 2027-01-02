@@ -291,8 +291,6 @@ button.row:has(.tile.tall) { contain-intrinsic-height: 84px; }
 .jump .icon { color: var(--muted); }
 .jump input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
 .jump:focus-within { outline: 3px solid color-mix(in srgb, var(--text) 45%, transparent); }
-.weekmap.low .bodies .figure { max-width: 84px; }
-.weekmap.low .scale-note { display: none; }
 .month { display: flex; flex-direction: column; gap: 8px; }
 .month .week-nav { margin-top: 0; }
 .days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -696,7 +694,6 @@ button.destroy { background: var(--danger); color: var(--bg); }
 .year .scroll svg text { fill: var(--muted); font-size: 10px; }
 .year .scroll svg:focus { outline: none; }
 .year .scroll svg:focus-visible:not(:has(.chosen)) { outline: 2px solid color-mix(in srgb, var(--text) 65%, transparent); outline-offset: -2px; }
-.year .looked { fill: none; stroke: var(--text); stroke-width: 1.5; }
 .year .turn { display: flex; align-items: center; min-height: 44px; }
 .year .turn button:disabled { opacity: 0.25; }
 .year .chosen { fill: none; stroke: var(--text); stroke-width: 2; }
@@ -774,8 +771,7 @@ button.trend { margin: 12px 0 0; }
   .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; align-items: start; }
   .with-map { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 40px; align-items: start; }
   .stays { bottom: 0; }
-  .with-map :is(.weekmap, .month) { position: sticky; top: 88px; }
-  .weekmap.low .bodies .figure { max-width: 150px; }
+  .with-map .month { position: sticky; top: 88px; }
   .part { gap: 18px; padding-bottom: 26px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
   .part.joined { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
   .part > h2 { font: 700 1.5rem/1.1 var(--display); }

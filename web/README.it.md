@@ -11,7 +11,7 @@ English (con le istruzioni per sviluppare): [README.md](README.md).
 altre. Una scheda e un allenamento hanno come icona la parte del corpo che allenano di
 più, colorata in base alle serie di ogni muscolo; una sessione di cardio o un allenamento
 con un solo esercizio ha la figura di quell'esercizio. **Storico** elenca insieme pesi e
-cardio, settimana per settimana, e **Progressi** ha il calendario dell'anno, la costanza, quanto sei più forte rispetto a prima, i muscoli della settimana, gli
+cardio, settimana per settimana, e ha un calendario dove basta toccare un giorno per trovare i suoi allenamenti; **Progressi** ha la costanza, quanto sei più forte rispetto a prima, i muscoli della settimana, gli
 andamenti, ogni esercizio con il carico tenuto per tre serie e i dati di salute inviati dal telefono (passi, sonno, peso). L'app segue il tema chiaro o scuro del dispositivo.
 
 Telefono e PC usano la stessa app: su uno schermo largo le schede passano a sinistra, le
@@ -113,7 +113,7 @@ tabella. Foto o clip installate sul server hanno la precedenza sull'icona, che s
 
 ## Mappa dei muscoli
 
-Un allenamento finito e ogni settimana in **Storico** e **Progressi** mostrano il corpo
+Un allenamento finito e ogni settimana in **Progressi** mostrano il corpo
 davanti e dietro, con ogni muscolo colorato in base alle serie ricevute (1 per i
 muscoli principali, 0,5 per i secondari). Le frecce portano indietro
 nelle settimane. La figura in `src/assets/figure-*.webp` è una resa 3D di questo progetto

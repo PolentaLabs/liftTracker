@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from "vitest";
-import { calendar, dayKey, levelOf, quartiles } from "./calendar";
+import { calendar, dayKey, levelOf, monthGrid, quartiles } from "./calendar";
 
 const TODAY = new Date(2026, 11, 24, 10); // a Thursday
 
@@ -29,4 +29,15 @@ test("the days with training split into four levels on the person's own scale", 
 
 test("the key of a day is its local date", () => {
   expect(dayKey(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+});
+
+test("a month has its whole weeks from Monday, across the days of the months beside it", () => {
+  const january = monthGrid(new Date(2027, 0, 1));
+  expect(january).toHaveLength(5);
+  expect(dayKey(january[0]![0]!)).toBe("2026-12-28");
+  expect(dayKey(january.at(-1)!.at(-1)!)).toBe("2027-01-31");
+  // Four whole weeks, and six with the change of the hour in between.
+  expect(monthGrid(new Date(2027, 1, 1))).toHaveLength(4);
+  expect(monthGrid(new Date(2026, 2, 1))).toHaveLength(6);
+  expect(monthGrid(new Date(2026, 2, 1)).flat().every((d, i, all) => i === 0 || dayKey(d) !== dayKey(all[i - 1]!))).toBe(true);
 });

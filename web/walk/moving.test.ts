@@ -124,3 +124,26 @@ test("a workout with nothing ticked can be thrown away from the button that ends
   await expect.poll(() => address(page)).not.toBe("/workout");
   expect(await page.locator(".restbar").count()).toBe(0);
 });
+
+test("a day of the calendar brings the history to its workouts, and is still chosen on the way back", async () => {
+  const { page } = await demo.open("/history");
+  await page.locator(".month .week-nav button").first().click();
+  const day = page.locator(".days-grid button:not(.beside):not(.heat-0)").first();
+  await day.click();
+  const title = page.locator(".stack h2").first();
+  const chosen = await title.textContent();
+  expect(chosen).toBe(await day.getAttribute("aria-label"));
+  await page.locator(".stack .row").first().click();
+  await at(page, /^\/(history|cardio)\/[\w-]+$/, "history");
+  await back(page);
+  await at(page, "/history", "history");
+  await expect.poll(() => title.textContent()).toBe(chosen);
+  // From the year a day opens its month.
+  await page.locator(".under button").last().click();
+  await page.locator(".year svg").first().waitFor();
+  await page.locator("button.return").click();
+  await day.waitFor();
+  // Today brings back the latest weeks.
+  await page.locator(".under button").first().click();
+  await expect.poll(() => page.locator('.days-grid [aria-pressed="true"]').count()).toBe(0);
+});

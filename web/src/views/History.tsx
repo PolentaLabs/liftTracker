@@ -139,7 +139,7 @@ export function History() {
             <Icon name="back" size={20} />
             {t("month.close")}
           </button>
-          <YearCalendar first={weeksAgo(oldest, now)} onDay={choose} />
+          <YearCalendar first={weeksAgo(oldest, now)} only={filter === "all" ? undefined : filter} onDay={choose} />
         </>
       )}
       {entries.length > 0 && (

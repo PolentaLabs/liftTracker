@@ -4,7 +4,6 @@ import { calendar, dayKey } from "../lib/calendar";
 import { cardioPart, separateSessions } from "../lib/cardio";
 import { capital, dates, minutes } from "../lib/format";
 import { activityKey, activityName } from "../lib/health";
-import { agoOf, type Period } from "../lib/period";
 import { finished } from "../lib/plan";
 import { Icon, navigate, useLocale, useStore, useT, useUnits } from "../ui";
 import { useCardio } from "./Cardio";
@@ -41,7 +40,8 @@ export const otherActivities = (activity: Activity | null, day: string, t: Retur
       return `${key ? t(key) : activityName(a.type)} ${minutes(a.duration_min * 60)}`;
     });
 
-const valueOf = (d: Day, measure: Measure) => (measure === "time" ? d.duration_s + d.cardio_duration_s : d.volume_kg);
+const valueOf = (d: Day, measure: Measure, only?: "weights" | "cardio") =>
+  measure === "volume" ? d.volume_kg : (only === "cardio" ? 0 : d.duration_s) + (only === "weights" ? 0 : d.cardio_duration_s);
 
 const CELL = 18;
 const SIDE = 15;
@@ -52,54 +52,38 @@ const TOP = 16;
 let left: { measure: Measure; day: string | null; scroll: number | null } = { measure: "time", day: null, scroll: null };
 
 /** The last year, one square a day, darker the more was done. Pointing at a day reads it, choosing it lists its workouts.
- *  With `period` the weeks looked at elsewhere on the page are outlined, and choosing a day tells its week to `onWeek`. */
-export function YearCalendar(props: { first?: number; period?: Period; onWeek?: (week: number) => void; onDay?: (day: string) => void }) {
+ *  `only` counts the weights or the cardio alone. With `onDay` the page that holds it shows what was done on the day chosen. */
+export function YearCalendar(props: { first?: number; only?: "weights" | "cardio"; onDay?: (day: string) => void }) {
   const t = useT();
   const locale = useLocale();
   const u = useUnits();
   const { data } = useStats<{ periods: Day[] }>(`/api/v1/stats/periods?group=day&time_zone=${encodeURIComponent(timeZone())}`);
   const activity = useStats<Activity>(activityPath).data;
-  const others = useMemo(() => new Set(activity?.days.map((d) => d.date)), [activity]);
-  const othersOn = (day: string) => otherActivities(activity, day, t);
-  const [measure, setMeasure] = useState(left.measure);
+  const others = useMemo(() => new Set(props.only === "weights" ? [] : activity?.days.map((d) => d.date)), [activity, props.only]);
+  const othersOn = (day: string) => (props.only === "weights" ? [] : otherActivities(activity, day, t));
+  const [picked, setMeasure] = useState(left.measure);
+  // Cardio has no volume.
+  const measure = props.only === "cardio" ? "time" : picked;
   const [chosen, setChosen] = useState(left.day);
-  const end = props.period?.end ?? 0;
-  const [back, setBack] = useState(Math.floor(end / 52));
+  const [back, setBack] = useState(0);
   const [pointed, setPointed] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const today = dayKey(new Date());
   const grid = useMemo(
-    () => calendar(new Map((data?.periods ?? []).map((d) => [d.start, valueOf(d, measure)])), new Date(`${today}T12:00:00`), back),
-    [data, measure, today, back],
+    () => calendar(new Map((data?.periods ?? []).map((d) => [d.start, valueOf(d, measure, props.only)])), new Date(`${today}T12:00:00`), back),
+    [data, measure, props.only, today, back],
   );
   const ready = data !== null;
   // On a phone the year is wider than the page: it starts from today, or from where it was left.
   useEffect(() => {
     if (scroller.current) scroller.current.scrollLeft = left.scroll ?? scroller.current.scrollWidth;
   }, [ready]);
-  // Weeks chosen elsewhere bring the calendar to their year, and close a day that is not in them.
-  useEffect(() => {
-    if (!props.period) return;
-    setBack(Math.floor(end / 52));
-    if (left.day && agoOf({ start: left.day }, new Date()) !== end) {
-      left = { ...left, day: null };
-      setChosen(null);
-    }
-  }, [end, props.period?.span]);
-  // On a phone, the weeks looked at stay in view.
-  useEffect(() => {
-    const box = scroller.current;
-    if (!box || !props.period || box.scrollWidth <= box.clientWidth) return;
-    const x = ((LEFT + (52 + 52 * back - end) * CELL) / (LEFT + 53 * CELL)) * box.scrollWidth;
-    if (x < box.scrollLeft + 40 || x > box.scrollLeft + box.clientWidth - 40) box.scrollLeft = x - box.clientWidth / 2;
-  }, [ready, back, end]);
   if (!data) return null;
 
   const choose = (day: string | null) => {
     if (day && props.onDay) return props.onDay(day);
     left = { ...left, day };
     setChosen(day);
-    if (day) props.onWeek?.(agoOf({ start: day }, new Date()));
   };
   const turn = (years: number) => {
     choose(null);
@@ -126,10 +110,6 @@ export function YearCalendar(props: { first?: number; period?: Period; onWeek?: 
   };
   const long = (date: Date) => capital(date.toLocaleDateString(dates(locale), { weekday: "long", day: "numeric", month: "long" }));
   const between = new Intl.DateTimeFormat(dates(locale), { month: "short", year: "numeric" }).formatRange(cells[0]!.date, cells.at(-1)!.date);
-  // The columns of the weeks looked at, as far as they are in this year.
-  const column = (ago: number) => Math.max(0, Math.min(52, 52 + 52 * back - ago));
-  const inView = props.period && end <= 52 * (back + 1) && end + props.period.span - 1 >= 52 * back;
-  const from = props.period ? column(end + props.period.span - 1) : 0;
   const summary = `${active.length === 1 ? t("calendar.totalOne") : t("calendar.total", { days: active.length })} · ${written(active.reduce((sum, c) => sum + c.value, 0))}`;
   return (
     <section className="year">
@@ -147,20 +127,22 @@ export function YearCalendar(props: { first?: number; period?: Period; onWeek?: 
             </>
           )}
         </div>
-        <div className="chips">
-          {MEASURES.map((m) => (
-            <button
-              key={m}
-              aria-pressed={m === measure}
-              onClick={() => {
-                left = { ...left, measure: m };
-                setMeasure(m);
-              }}
-            >
-              {t(`calendar.${m}`)}
-            </button>
-          ))}
-        </div>
+        {props.only !== "cardio" && (
+          <div className="chips">
+            {MEASURES.map((m) => (
+              <button
+                key={m}
+                aria-pressed={m === measure}
+                onClick={() => {
+                  left = { ...left, measure: m };
+                  setMeasure(m);
+                }}
+              >
+                {t(`calendar.${m}`)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="scroll" ref={scroller} onScroll={(e) => (left.scroll = e.currentTarget.scrollLeft)}>
         <svg
@@ -192,7 +174,6 @@ export function YearCalendar(props: { first?: number; period?: Period; onWeek?: 
           {grid.weeks.map((week, x) =>
             week.map((d, y) => others.has(d.key) && <circle key={d.key} className="other-day" cx={LEFT + x * CELL + SIDE / 2} cy={TOP + y * CELL + SIDE / 2} r={3} />),
           )}
-          {inView && <rect className="looked" x={LEFT + from * CELL - 2.5} y={TOP - 2.5} width={(column(end) - from) * CELL + SIDE + 5} height={6 * CELL + SIDE + 5} rx={5} />}
           {grid.weeks.map((week, x) =>
             week.map((d, y) => d.key === read && <rect key={d.key} className="chosen" x={LEFT + x * CELL} y={TOP + y * CELL} width={SIDE} height={SIDE} rx={3} />),
           )}
@@ -222,7 +203,6 @@ export function YearCalendar(props: { first?: number; period?: Period; onWeek?: 
           {t("calendar.more")}
         </span>
       </div>
-      {props.onWeek && !chosen && <small className="muted">{t("calendar.choose")}</small>}
       {chosen && <DayList day={chosen} />}
     </section>
   );

@@ -15,7 +15,7 @@ i tuoi dati.
 
 | Il prossimo allenamento | Quello che hai fatto | Come sta andando |
 | --- | --- | --- |
-| ![Pagina iniziale con la prossima scheda e i muscoli che allena](docs/images/home.it.webp) | ![Storico con i muscoli allenati nella settimana](docs/images/history.it.webp) | ![Progressi con il calendario dell'anno e le serie per settimana](docs/images/progress.it.webp) |
+| ![Pagina iniziale con la prossima scheda e i muscoli che allena](docs/images/home.it.webp) | ![Storico con il calendario del mese e gli allenamenti di ogni settimana](docs/images/history.it.webp) | ![Progressi con le serie e il cardio per settimana](docs/images/progress.it.webp) |
 
 ## Obiettivi
 
@@ -31,7 +31,7 @@ i tuoi dati.
 - **Allenamenti**: schede, allenamento in corso con il timer dei recuperi, superserie, serie a tempo, riscaldamento e
   dischi da caricare.
 - **Esercizi**: circa 900 da un catalogo pubblico, più i tuoi. I più comuni hanno un'animazione.
-- **Progressi**: record, volume, muscoli allenati, livello di forza stimato, calendario dell'anno.
+- **Progressi**: record, volume, muscoli allenati, livello di forza stimato.
 - **Cardio**: tapis roulant, cyclette, ellittiche, vogatori e simulatori di scale
   [collegati via Bluetooth](docs/cardio-machines.md) (in inglese), dalle app per telefono. A parte il
   tapis roulant, gli altri attrezzi sono ancora da provare in una vera palestra.
