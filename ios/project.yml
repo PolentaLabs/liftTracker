@@ -46,6 +46,8 @@ targets:
       path: App/LiftTracker.entitlements
       properties:
         com.apple.developer.healthkit: true
+        # The link of a shared routine opens the app and not the browser (docs/app-host.md).
+        com.apple.developer.associated-domains: ["applinks:polentalabs.github.io"]
     info:
       path: App/Info.generated.plist
       properties:
@@ -54,7 +56,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, it]
         LSRequiresIPhoneOS: true
-        # lifttracker://routine/…, /coach/… and /join/…, from the pages of a shared routine and of the invitations (docs/app-host.md).
+        # lifttracker://routine/…, /coach/…, /gym/… and /join/…, from the pages of a shared routine and of the invitations (docs/app-host.md).
         CFBundleURLTypes:
           - CFBundleURLName: $(LIFTTRACKER_ID)
             CFBundleURLSchemes: [lifttracker]

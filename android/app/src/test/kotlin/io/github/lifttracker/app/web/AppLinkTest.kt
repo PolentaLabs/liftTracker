@@ -14,9 +14,44 @@ class AppLinkTest {
     }
 
     @Test
+    fun theLinkOfThePublicPageGivesThePagesPath() {
+        val page = "https://polentalabs.github.io/liftTracker/app/"
+        assertEquals("/routine/zAZaz09_-", linkPath("$page#/routine/zAZaz09_-"))
+        assertEquals("/coach/abcdefgh", linkPath("$page#/coach/abcdefgh"))
+        assertEquals("/join/abcdefgh", linkPath("$page#/join/abcdefgh"))
+        val refused =
+            listOf(
+                page,
+                "$page#/routine/",
+                "$page#/",
+                "$page#/workout/abcdefgh",
+                "$page#/routine/abcdefgh/copy",
+                "https://polentalabs.github.io.example.org/liftTracker/app/#/routine/abcdefgh",
+                "https://example.org/liftTracker/app/#/routine/abcdefgh",
+                "http://polentalabs.github.io/liftTracker/app/#/routine/abcdefgh",
+            )
+        refused.forEach { assertNull(it, linkPath(it)) }
+    }
+
+    @Test
     fun anInvitationOfACoachGivesThePagesPath() {
         val data = "7KQ4-M2XD-aHR0cHM6Ly9saWZ0LmV4YW1wbGUub3Jn"
         assertEquals("/coach/$data", linkPath("lifttracker://coach/$data"))
+    }
+
+    @Test
+    fun aGymOfAServerGivesThePagesPath() {
+        val data = "7KQ4-M2XD-aHR0cHM6Ly9saWZ0LmV4YW1wbGUub3Jn"
+        assertEquals("/gym/$data", linkPath("lifttracker://gym/$data"))
+        assertEquals("/gym/$data", linkPath("https://polentalabs.github.io/liftTracker/app/#/gym/$data"))
+    }
+
+    // Left to PairingLink, which asks before connecting the device.
+    @Test
+    fun aLinkToConnectADeviceIsNoPage() {
+        val data = "7KQ4-M2XD-aHR0cHM6Ly9saWZ0LmV4YW1wbGUub3Jn"
+        assertNull(linkPath("https://polentalabs.github.io/liftTracker/app/#/pair/$data"))
+        assertNull(linkPath("lifttracker://pair/$data"))
     }
 
     @Test
@@ -46,7 +81,7 @@ class AppLinkTest {
                 "lifttracker://routine/abcdefgh\n",
                 "lifttracker://routine/abcd%20efgh",
                 "lifttracker://routine:80/abcdefgh",
-                "lifttracker://gym/abcdefgh",
+                "lifttracker://gym/abcdefg",
                 "lifttracker://join/",
                 "lifttracker://join/abcdefg",
                 "lifttracker://join/" + "a".repeat(60_001),

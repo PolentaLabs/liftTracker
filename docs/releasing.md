@@ -187,7 +187,7 @@ year. Everything happens in the browser; no Mac is needed.
 
    | Bundle ID | Capability to tick |
    | --- | --- |
-   | `io.github.lifttracker.ios` | HealthKit |
+   | `io.github.lifttracker.ios` | HealthKit, Associated Domains |
    | `io.github.lifttracker.ios.watchkitapp` | HealthKit |
    | `io.github.lifttracker.ios.widgets` | none |
 
@@ -227,3 +227,18 @@ accepts until April 2027.
 - **Internal testers**, up to 100, are users of your App Store Connect team; they get a build at once.
 - **External testers**, up to 10,000, need an email address or a public link, and Apple's review of the first build.
 - A build stops opening 90 days after its upload: send a new one before.
+
+## Links that open the app directly
+
+A phone opens a link in an app only when the site of the link names that app. The official apps do this for the public page (`app-host.md`,
+"Links that open the app"), whatever server a person uses: who installs the server has nothing to do.
+
+An app you sign yourself has another signature, so the links of the official page open the browser, where the button
+"Open in the liftTracker app" still works. To have links of your own:
+
+1. Publish the web app on a host of yours, built with `npm run build -- --mode serverless` in `web/`.
+2. At the root of that host publish, over HTTPS and without redirects, `/.well-known/assetlinks.json` with the SHA-256 of your
+   signing certificates (Play Console shows Google's) and `/.well-known/apple-app-site-association` with `<Team ID>.<bundle ID>`. The
+   [files of the official page](https://github.com/PolentaLabs/polentalabs.github.io/tree/main/.well-known) are an example. On GitHub Pages
+   the root belongs to the repository `<account>.github.io`, which also needs an empty file `.nojekyll`.
+3. Write your address in `web/src/lib/shared.ts`, in the two `AppLink` files, in `AndroidManifest.xml` and in `ios/project.yml`.

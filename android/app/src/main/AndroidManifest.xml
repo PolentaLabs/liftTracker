@@ -150,8 +150,22 @@
                     android:host="coach"
                     android:scheme="lifttracker" />
                 <data
+                    android:host="gym"
+                    android:scheme="lifttracker" />
+                <data
                     android:host="join"
                     android:scheme="lifttracker" />
+            </intent-filter>
+            <!-- The public page of a shared routine opens here (App Links, checked against the host's
+                 /.well-known/assetlinks.json). Its data are after '#', which a filter cannot match. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="polentalabs.github.io"
+                    android:pathPrefix="/liftTracker/app/" />
             </intent-filter>
         </activity>
 

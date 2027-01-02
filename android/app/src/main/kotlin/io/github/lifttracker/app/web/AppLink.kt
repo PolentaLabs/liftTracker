@@ -2,15 +2,25 @@
 package io.github.lifttracker.app.web
 
 /** The kinds of `lifttracker://<kind>/<data>` link that open a page (docs/app-host.md). */
-private val LINK_KINDS = listOf("routine", "coach", "join")
+private val LINK_KINDS = listOf("routine", "coach", "gym", "join")
 private const val MIN_DATA_CHARS = 8
 private const val MAX_DATA_CHARS = 60_000
 private val DATA = Regex("[A-Za-z0-9_-]+")
 private const val MAX_SHARE_BYTES = 64 * 1024
 
+/** The public page: the phone opens its links in the app (docs/app-host.md). */
+private const val PUBLIC_PAGE = "https://polentalabs.github.io/liftTracker/app/#/"
+
 /** The page's hash path for [uri], or null for anything that is not exactly such a link. */
 fun linkPath(uri: String?): String? {
-    val rest = uri?.removePrefix("lifttracker://")?.takeIf { it != uri } ?: return null
+    // A public link is read as the lifttracker:// one with the same data.
+    val link =
+        if (uri?.startsWith(PUBLIC_PAGE) == true) {
+            "lifttracker://" + uri.removePrefix(PUBLIC_PAGE)
+        } else {
+            uri
+        }
+    val rest = link?.removePrefix("lifttracker://")?.takeIf { it != link } ?: return null
     val kind = LINK_KINDS.firstOrNull { rest.startsWith("$it/") } ?: return null
     val data = rest.substring(kind.length + 1)
     if (data.length !in MIN_DATA_CHARS..MAX_DATA_CHARS || !DATA.matches(data)) return null

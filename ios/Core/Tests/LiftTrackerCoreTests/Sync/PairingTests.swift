@@ -34,6 +34,22 @@ struct PairingTests {
         #expect(!"\(String(describing: home)) \(String(reflecting: home))".contains("ABCD"))
     }
 
+    @Test func theLinkOfThePublicPageAsksTheSame() {
+        let page = "https://polentalabs.github.io/liftTracker/app/#/pair/"
+        let given = PairingLink(page + "abcd-2345-aHR0cDovLzE5Mi4xNjguMS4xMDo4MDAw")
+        #expect(given == PairingLink("lifttracker://pair?server=http%3A%2F%2F192.168.1.10%3A8000&code=ABCD2345"))
+        #expect(given != nil)
+        for data in [
+            "", "ABCD-2345", "ABCD-2345-", "ABCD2345-aHR0cDovL2hvbWUubG9jYWw", "ABCD-2345-aHR0cDovL2hvbWUubG9jYWw=",
+            "ABCD-2345-aHR0cDovL2hvbWUubG9jYWw/x", "ABCD-2345-__79", "ABCD-234U-aHR0cDovL2hvbWUubG9jYWw",
+            // http://home.local@other.example
+            "ABCD-2345-aHR0cDovL2hvbWUubG9jYWxAb3RoZXIuZXhhbXBsZQ",
+        ] {
+            #expect(PairingLink(page + data) == nil, "\(data)")
+        }
+        #expect(PairingLink("https://example.org/liftTracker/app/#/pair/ABCD-2345-aHR0cDovL2hvbWUubG9jYWw") == nil)
+    }
+
     @Test(arguments: [
         "", "lifttracker://pair", "lifttracker://pair?server=http%3A%2F%2Fhome.local", "lifttracker://pair?code=ABCD2345",
         "lifttracker://pair?server=http%3A%2F%2Fhome.local&code=ABC",
