@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { clock } from "../lib/format";
-import { setsText } from "../lib/routinediff";
+import { setsText, workingSets } from "../lib/routinediff";
 import { exerciseName } from "../lib/search";
 import type { Exercise, RoutineContent, RoutineExercise } from "../lib/types";
 import { ExerciseTile, GroupTag, Groups, hasHowTo, HowToButton, useNameLocale, useStore, useT, useUnits } from "../ui";
@@ -16,7 +16,7 @@ export function RoutineList(props: { content: RoutineContent; exercises: Map<str
     // Beside the weight: it is that one which is a guess.
     const units = e.estimated ? { ...u, load: (kg: number) => `${u.load(kg)} (${t("routine.estimated")})` } : u;
     return [
-      setsText(e.sets.filter((s) => s.set_type !== "warmup"), units, t, props.exercises.get(e.exercise_id)?.unilateral),
+      setsText(workingSets(e), units, t, props.exercises.get(e.exercise_id)?.unilateral),
       props.missing?.includes(e.exercise_id) ? t("shared.noLoad") : "",
       warmups === 0 ? "" : t(warmups === 1 ? "routine.warmupOne" : "routine.warmups", { n: warmups }),
       !e.rest_s ? "" : t("routine.restFor", { time: clock(e.rest_s) }),

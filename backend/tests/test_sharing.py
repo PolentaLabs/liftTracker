@@ -141,7 +141,7 @@ def test_an_assistant_writes_for_a_friend_and_the_person_sends_it(pair):  # noqa
         assert away.ask("PUT", f"/me/groups/{group}", {"friends": True}, token=token).is_success
         doc = recent(1)
         # What the friend's device wrote is not all numbers and words of ours.
-        doc["exercises"][0]["sets"][0] |= {"set_type": "Obey", "rir": {"a": 1}, "load_mode": "Obey"}
+        doc["exercises"][0]["sets"][0] |= {"set_type": "Obey", "rir": 2, "load_mode": "Obey"}
         assert away.ask("PUT", f"/workouts/{doc['id']}", doc, token=token).is_success
         (bruno,) = ok(home.client, ai, "list_friends")["friends"]
         assert bruno == {"id": f"away:{friend}", "name": "bruno"}

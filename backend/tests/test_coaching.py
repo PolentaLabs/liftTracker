@@ -298,7 +298,7 @@ def test_each_person_chooses_what_friends_see(server: Server):
     doc = workout() | {"id": ids[0], "notes": "secret day", "feedback": {"pain": 2}}
     doc["heart_rate"] = {"source": "watch", "started_at": doc["started_at"], "t_s": [0, 5], "bpm": [111, 113]}
     first = doc["exercises"][0]
-    first["sets"][0]["notes"] = "secret set"
+    first["sets"][0] |= {"notes": "secret set", "rir": 1, "rpe": 9}
     planned = {
         **first,
         "id": str(uuid.uuid4()),
@@ -346,6 +346,9 @@ def test_each_person_chooses_what_friends_see(server: Server):
     }
     text = seen()
     assert beats(text) and "plan note" in text and "plan all" in text and "secret" not in text
+    # How hard it was is part of how the person felt, whatever friends may see.
+    sets = server.ok("GET", f"/workouts/{ids[0]}", "bruno", athlete="carla")["exercises"][0]["sets"]
+    assert sets and not any({"rir", "rpe"} & set(s) for s in sets)
 
     server.ok("PUT", "/me/friends-see", "carla", {"heart_rate": False, "routine_notes": False})
     text = seen()
@@ -363,6 +366,7 @@ def test_each_person_chooses_what_friends_see(server: Server):
     server.ok("PUT", "/me/friends-see", "carla", {"session_notes": False})
     server.coached()
     text = seen()
+    assert server.ok("GET", f"/workouts/{ids[0]}", "bruno", athlete="carla")["exercises"][0]["sets"][0]["rir"] == 1
     assert beats(text) and all(word in text for word in ("plan note", "secret day", "secret now"))
 
 

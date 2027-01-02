@@ -20,7 +20,7 @@ MAX_WORKOUTS = 20
 SESSIONS = 3
 MAX_EXERCISES = 80
 NUMBERS = ("reps", "reps_left", "reps_right", "load_kg", "duration_s", "duration_left_s", "duration_right_s")
-NUMBERS += ("distance_m", "rir")
+NUMBERS += ("distance_m",)
 
 
 def _objects(value: Any) -> list[dict[str, Any]]:

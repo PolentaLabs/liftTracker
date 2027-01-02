@@ -105,7 +105,8 @@ def _without(doc: dict[str, Any], *keys: str) -> dict[str, Any]:
 
 
 def shown_workout(who: Principal, doc: dict[str, Any]) -> dict[str, Any]:
-    """How the person felt, pain included, is not for friends; heart rate and notes only if the person says so."""
+    """How the person felt, pain and reps left included, is not for friends; heart rate and notes only if
+    the person says so."""
     if who.level != FRIEND:
         return doc
     session, routine = _hidden(who, SESSION_NOTES), _hidden(who, ROUTINE_NOTES)
@@ -113,11 +114,11 @@ def shown_workout(who: Principal, doc: dict[str, Any]) -> dict[str, Any]:
     def shown_exercise(entry: dict[str, Any]) -> dict[str, Any]:
         # The note of an exercise that comes from no routine was written that day.
         from_routine = bool(entry.get("planned_key"))
+        # The reps left are an answer on how it went, as the feedback is.
+        hidden = ("rir", "rpe", *(["notes"] if session else []))
+        entry = {**entry, "sets": [_without(s, *hidden) for s in entry.get("sets") or []]}
         if session:
-            entry = {
-                **_without(entry, "session_notes"),
-                "sets": [_without(s, "notes") for s in entry.get("sets") or []],
-            }
+            entry = _without(entry, "session_notes")
         return _without(entry, "notes") if (routine if from_routine else session) else entry
 
     doc = _without(doc, "feedback", *(["heart_rate"] if _hidden(who, HEART) else []), *(["notes"] if session else []))
