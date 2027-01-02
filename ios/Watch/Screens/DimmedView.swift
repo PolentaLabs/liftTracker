@@ -34,6 +34,7 @@ struct DimmedView: View {
 
     private var title: String {
         if state.hasWorkout { return Strings.text(state.canFinish ? "complete_all" : "workout_complete") }
+        if state.ended == .finished { return Strings.text("finished_title") }
         if state.ended == .saved { return Strings.text("saved_title") }
         return routine?.face.name ?? Strings.text("routines_none")
     }

@@ -32,7 +32,7 @@ class WatchScreensTest {
         assertEquals(WatchScreen.ROUTINE, screen(routine = RoutineNav(listOpen = true, picked = "a")))
         assertEquals(WatchScreen.NO_ROUTINES, screen())
         assertEquals(WatchScreen.BLANK, screen(loaded = false))
-        assertEquals(WatchScreen.BLANK, screen(ended = EndedScreen.WAITING, routine = RoutineNav()))
+        assertEquals(WatchScreen.FINISHED, screen(ended = EndedScreen.FINISHED, routine = RoutineNav()))
         assertEquals(WatchScreen.SAVED, screen(ended = EndedScreen.SAVED, routine = RoutineNav()))
     }
 

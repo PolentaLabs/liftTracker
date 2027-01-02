@@ -23,7 +23,6 @@ const val HEART_FRESH_MS = 10_000L
 const val TIMER_AWAKE_MS = 10 * 60 * 1_000L
 
 private const val MS_PER_S = 1_000L
-private const val MS_PER_MIN = 60_000L
 
 /** `sets[].type` of a warm-up set in the snapshot. */
 private const val WARMUP_TYPE = "warmup"
@@ -248,17 +247,15 @@ fun workoutScreenState(
         heartMissing = heartMissing(state, nowElapsedMs),
         time = time,
         canFinish = state.view?.canFinish == true,
-        doneSets = state.view?.doneSets ?: 0,
+        // Once finished here there is no workout left: what was trained is kept with its end.
+        doneSets = state.view?.doneSets ?: state.ended?.doneSets ?: 0,
         totalSets =
             state.view
                 ?.workout
                 ?.sets
                 ?.size ?: 0,
         trainedMin =
-            state.view
-                ?.workout
-                ?.startedMs
-                ?.let { (nowMs - it).coerceAtLeast(0) / MS_PER_MIN },
+            state.view?.let { trainedMin(it.workout.startedMs, nowMs) } ?: state.ended?.trainedMin,
         hint =
             !state.hintOfList &&
                 state.view?.canFinish == true &&

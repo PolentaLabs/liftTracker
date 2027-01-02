@@ -29,6 +29,9 @@ enum class WatchScreen {
 
     /** The exercises of the workout, only to look at. */
     WORKOUT_LIST,
+
+    /** A workout finished here, before the screen closes. */
+    FINISHED,
     SAVED,
     LIST,
     ROUTINE,
@@ -51,7 +54,7 @@ fun watchScreen(
     return when {
         ambient -> if (workout) WatchScreen.AMBIENT_WORKOUT else WatchScreen.AMBIENT_IDLE
         workout -> duringWorkout(state, asked, listOpen)
-        state.ended == EndedScreen.WAITING -> WatchScreen.BLANK
+        state.ended == EndedScreen.FINISHED -> WatchScreen.FINISHED
         state.ended == EndedScreen.SAVED -> WatchScreen.SAVED
         routine != null -> if (routine.showsList) WatchScreen.LIST else WatchScreen.ROUTINE
         loaded -> WatchScreen.NO_ROUTINES
@@ -100,13 +103,23 @@ internal fun WatchScreenContent(
             question?.let { FinishQuestionContent(it, screen, actions.onFinish, actions.onGoOn) }
         WatchScreen.WORKOUT -> Workout(status, screen, actions)
         WatchScreen.WORKOUT_LIST -> WorkoutList(status, screen)
-        WatchScreen.SAVED -> SavedContent(screen, actions.onClose)
+        WatchScreen.FINISHED, WatchScreen.SAVED -> AfterWorkout(shown, screen, actions.onClose)
         WatchScreen.LIST -> routine?.let { RoutineListContent(screen, it, actions.onPick, actions.onMore) }
         WatchScreen.ROUTINE ->
             routine?.let { RoutineHomeContent(screen, it, actions.onStart, actions.onOthers, actions.onMore) }
         WatchScreen.NO_ROUTINES -> NoRoutinesContent(screen, actions.onMore)
         WatchScreen.BLANK -> Blank()
     }
+}
+
+/** What is said of a workout finished here. */
+@Composable
+private fun AfterWorkout(
+    shown: WatchScreen,
+    screen: WorkoutScreenState,
+    onClose: () -> Unit,
+) {
+    if (shown == WatchScreen.FINISHED) FinishedContent(screen) else SavedContent(screen, onClose)
 }
 
 @Composable
@@ -149,6 +162,8 @@ private fun AmbientIdle(
     routine: RoutineScreenState?,
 ) {
     when {
+        screen.ended == EndedScreen.FINISHED ->
+            AmbientIdleContent(screen, stringResource(R.string.finished_title), null)
         screen.ended == EndedScreen.SAVED -> AmbientIdleContent(screen, stringResource(R.string.saved_title), null)
         routine != null -> AmbientIdleContent(screen, routine.face.name, routine.face.line)
         else -> AmbientIdleContent(screen, stringResource(R.string.routines_none), null)

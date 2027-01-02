@@ -2,24 +2,33 @@
 package io.github.lifttracker.wear
 
 import android.os.SystemClock
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -31,10 +40,14 @@ import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
+import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import io.github.lifttracker.core.watch.EventQueue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** How long the question on finishing waits for an answer. */
 const val FINISH_QUESTION_MS = 6_000L
@@ -44,6 +57,9 @@ private const val SAVED_TOP = 0.14f
 private const val TITLE_WIDTH = 0.68f
 private const val BUTTON_WIDTH = 0.6f
 private val BUTTON_HEIGHT = 48.dp
+private val FINISHED_TICK = 40.dp
+private const val FADE_OUT_MS = 600
+private const val MS_PER_MIN = 60_000L
 
 /** An open question, asked at [askedAtElapsedMs]. */
 data class FinishQuestion(
@@ -52,6 +68,12 @@ data class FinishQuestion(
 
 /** The button that finishes sits close to where a finger just was: a tap at once does nothing. */
 fun finishTakesTap(sinceShownMs: Long): Boolean = sinceShownMs >= TAP_GUARD_MS
+
+/** Whole minutes since the start, or null when it is not known. */
+fun trainedMin(
+    startedMs: Long?,
+    nowMs: Long,
+): Long? = startedMs?.let { (nowMs - it).coerceAtLeast(0) / MS_PER_MIN }
 
 /** The workout finished from this watch. */
 data class EndedHere(
@@ -64,6 +86,9 @@ data class EndedHere(
     val waitUntilElapsedMs: Long,
     /** The phone has the `end`. */
     val acked: Boolean = false,
+    /** What was trained, said on the screen: the sets done and the minutes (null without a start). */
+    val doneSets: Int = 0,
+    val trainedMin: Long? = null,
 ) {
     /** After [queue] dropped what the phone acknowledged. */
     fun acknowledged(queue: EventQueue): EndedHere = copy(acked = acked || queue.events.none { it.seq == seq })
@@ -72,8 +97,8 @@ data class EndedHere(
 enum class EndedScreen {
     NONE,
 
-    /** A moment for the phone to answer. */
-    WAITING,
+    /** "Workout finished": for a moment, and once the phone has it until the screen closes. */
+    FINISHED,
 
     /** "Workout saved on the watch". */
     SAVED,
@@ -85,14 +110,15 @@ fun endedScreen(
     nowElapsedMs: Long,
 ): EndedScreen =
     when {
-        ended == null || hasWorkout || ended.deleted || ended.acked -> EndedScreen.NONE
-        nowElapsedMs < ended.waitUntilElapsedMs -> EndedScreen.WAITING
+        ended == null || hasWorkout || ended.deleted -> EndedScreen.NONE
+        ended.acked || nowElapsedMs < ended.waitUntilElapsedMs -> EndedScreen.FINISHED
         else -> EndedScreen.SAVED
     }
 
 /**
  * Whether the screen closes as the workout [before] gives way to [now] (ids, null without one). Ended on the
- * phone it closes; ended here it stays until the phone has it, and a thrown away one leaves it open.
+ * phone it closes; ended here it stays until the phone has it, and a thrown away one leaves it open. One finished
+ * here does not go at once ([finishedUntil]).
  */
 fun closesScreen(
     before: String?,
@@ -104,6 +130,134 @@ fun closesScreen(
         ended != null && ended.acked && !ended.deleted -> true
         else -> before != null && before != ended?.workoutId
     }
+
+/**
+ * Until when (`elapsedRealtime`) "Workout finished" stays before the screen fades and closes, of a workout finished
+ * here that the phone has; null when there is nothing to say and the screen closes at once.
+ */
+fun finishedUntil(ended: EndedHere?): Long? = ended?.takeIf { it.acked && !it.deleted }?.waitUntilElapsedMs
+
+/** What becomes of a screen that is saying "Workout finished" before it closes. */
+enum class Farewell {
+    /** Goes on being said, then fades. */
+    SAYING,
+
+    /** Another workout has started: the screen stays for it. */
+    STAY,
+    CLOSE,
+}
+
+/** [seen]: the app is in front and the wrist up. Unseen, there is nothing to wait or fade for. */
+fun farewell(
+    hasWorkout: Boolean,
+    seen: Boolean,
+    faded: Boolean,
+): Farewell =
+    when {
+        hasWorkout -> Farewell.STAY
+        !seen || faded -> Farewell.CLOSE
+        else -> Farewell.SAYING
+    }
+
+/** The end of "Workout finished": it stays, then fades, then the screen closes. */
+class Goodbye {
+    var fading by mutableStateOf(false)
+        private set
+
+    /** Set once [FadesOutToClose] has reached black. */
+    var faded by mutableStateOf(false)
+
+    /**
+     * Leaves it up until [untilElapsedMs], then fades it. False when another workout has started meanwhile: the
+     * screen stays. With the wrist down ([ambient]) or the app left, true at once.
+     */
+    suspend fun say(
+        untilElapsedMs: Long,
+        lifecycle: Lifecycle,
+        ambient: () -> Boolean,
+    ): Boolean {
+        faded = false
+        val farewells =
+            combine(
+                WorkoutStatus.state,
+                lifecycle.currentStateFlow,
+                snapshotFlow { ambient() to faded },
+            ) { state, current, (down, black) ->
+                farewell(state.view != null, !down && current.isAtLeast(Lifecycle.State.STARTED), black)
+            }
+        var end =
+            withTimeoutOrNull(untilElapsedMs - SystemClock.elapsedRealtime()) {
+                farewells.first { it != Farewell.SAYING }
+            }
+        if (end == null) {
+            fading = true
+            end = farewells.first { it != Farewell.SAYING }
+        }
+        // Closing, it stays black.
+        if (end == Farewell.STAY) fading = false
+        return end == Farewell.CLOSE
+    }
+}
+
+/** Fades [content] to black as [goodbye] says; in the composition, so that "animations off" is respected. */
+@Composable
+fun FadesOutToClose(
+    goodbye: Goodbye,
+    content: @Composable () -> Unit,
+) {
+    val shown = remember { Animatable(1f) }
+    LaunchedEffect(goodbye.fading) {
+        if (goodbye.fading) {
+            shown.animateTo(0f, tween(FADE_OUT_MS))
+            goodbye.faded = true
+        } else {
+            shown.snapTo(1f)
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }) { content() }
+    }
+}
+
+/** A workout finished here, said before the screen closes. */
+@Composable
+fun FinishedContent(state: WorkoutScreenState) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        val side = maxWidth
+        LimitedTextSize {
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                // The title says it.
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(FINISHED_TICK),
+                    tint = WearColors.ok,
+                )
+                Title(stringResource(R.string.finished_title), side)
+                Muted(trainedText(state.doneSets, state.trainedMin), side)
+            }
+        }
+        TopLine(state, side)
+    }
+}
+
+/** "18 sets in 52 min", or without a known start only the sets. */
+@Composable
+private fun trainedText(
+    sets: Int,
+    trainedMin: Long?,
+): String {
+    val minutes = trainedMin?.toInt()
+    return if (minutes == null) {
+        pluralStringResource(R.plurals.complete_sets, sets, sets)
+    } else {
+        pluralStringResource(R.plurals.complete_sets_in_minutes, sets, sets, minutes)
+    }
+}
 
 /** "Finish the workout?", or without a set done "Delete the workout?". "Go on" is where the check mark was. */
 @Composable
@@ -189,15 +343,7 @@ fun BoxScope.CompleteContent(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Title(stringResource(R.string.complete_all), side)
-        val minutes = state.trainedMin?.toInt()
-        Muted(
-            if (minutes == null) {
-                pluralStringResource(R.plurals.complete_sets, state.totalSets, state.totalSets)
-            } else {
-                pluralStringResource(R.plurals.complete_sets_in_minutes, state.totalSets, state.totalSets, minutes)
-            },
-            side,
-        )
+        Muted(trainedText(state.totalSets, state.trainedMin), side)
     }
     if (state.undo != UndoButton.NONE) {
         ConfirmButton(state.undo, onConfirm = {}, onUndo = onUndo)

@@ -94,6 +94,7 @@
         <item quantity="other">%1$d sets in %2$d min</item>
     </plurals>
     <string name="complete_finish">Finish</string>
+    <string name="finished_title">Workout finished</string>
     <string name="saved_title">Workout saved on the watch</string>
     <string name="saved_text">Open liftTracker on your phone, with the watch nearby, to have it there too.</string>
     <string name="saved_close">Close</string>

@@ -55,6 +55,8 @@ class WorkoutActivity : ComponentActivity() {
     /** Changes once a minute in ambient mode, to draw again. */
     private var ambientUpdates by mutableLongStateOf(0L)
 
+    private val goodbye = Goodbye()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && askedByPhone(intent) && !WorkoutStore(this).openWithWorkout) {
@@ -67,7 +69,9 @@ class WorkoutActivity : ComponentActivity() {
         setContent {
             LiftTrackerWearTheme {
                 AskPermissionsOnce(::startService)
-                Content(ambient, ambientUpdates, onClose = ::close, onDismiss = ::finish)
+                FadesOutToClose(goodbye) {
+                    Content(ambient, ambientUpdates, onClose = ::close, onDismiss = ::finish)
+                }
             }
         }
     }
@@ -98,16 +102,20 @@ class WorkoutActivity : ComponentActivity() {
     /**
      * Finished or discarded on the phone: nothing is left to do here. Also while the screen is not in front, so that
      * opening the app later does not close it. Opened without a workout, it stays. Finished here it closes when the
-     * phone has it ([closesScreen]).
+     * phone has it ([closesScreen]), after saying so ([finishedUntil]).
      */
     private suspend fun closeAfterWorkout() {
         var before: String? = null
-        WorkoutStatus.state.first { state ->
-            val now = state.view?.workout?.id
-            val closes = closesScreen(before, now, state.ended)
-            before = now
-            closes
-        }
+        do {
+            val state =
+                WorkoutStatus.state.first { state ->
+                    val now = state.view?.workout?.id
+                    val closes = closesScreen(before, now, state.ended)
+                    before = now
+                    closes
+                }
+            val until = finishedUntil(state.ended)
+        } while (until != null && !goodbye.say(until, lifecycle) { ambient })
         close()
     }
 

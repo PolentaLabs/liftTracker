@@ -53,7 +53,8 @@ struct RootView: View {
         let open = exercises?.at(stored.view, dimmed: dimmed, nowMs: Int64(Date().timeIntervalSince1970 * 1000))
         let shown = watchScreen(state, asked: asking != nil && asking == state.workoutId, exercises: open != nil,
                                 routine: routine == nil ? nil : place)
-        return WorkoutScreen(state: state, shown: shown, exercises: shown == .exercises ? stored.view.map(WatchList.rows) ?? [] : [],
+        return WorkoutScreen(state: state, shown: shown, ended: stored.ended,
+                             exercises: shown == .exercises ? stored.view.map(WatchList.rows) ?? [] : [],
                              routine: routine, canGoBack: place.back() != nil,
                              actions: model.actions, moves: moves(place), dimmed: dimmed)
             .onChange(of: open) { _, now in

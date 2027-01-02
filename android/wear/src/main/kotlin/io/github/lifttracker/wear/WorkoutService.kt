@@ -331,7 +331,9 @@ class WorkoutService :
                 workoutId = id,
                 seq = queue.nextSeq,
                 deleted = deleted,
-                waitUntilElapsedMs = if (gatt.subscribed) lastUsed + ACK_WAIT_MS else lastUsed,
+                waitUntilElapsedMs = if (gatt.subscribed) lastUsed + FINISHED_MS else lastUsed,
+                doneSets = current.doneSets,
+                trainedMin = trainedMin(current.workout.startedMs, System.currentTimeMillis()),
             )
         if (deleted && (current.own || current.workout.begunOn == watch)) own.forgetLastBegun()
         // Before the workout goes: the screen must know why it went.
@@ -687,7 +689,9 @@ class WorkoutService :
         private const val ACTION_BEGIN = "io.github.lifttracker.wear.BEGIN"
         private const val ACTION_END = "io.github.lifttracker.wear.END"
         private const val EXTRA_FROM = "from"
-        private const val ACK_WAIT_MS = 2_000L
+
+        /** How long "Workout finished" stays, and the phone is waited for. */
+        private const val FINISHED_MS = 2_500L
         private const val EXTRA_WORKOUT = "workout"
         private const val EXTRA_SET = "set"
         private const val EXTRA_LOAD = "load"

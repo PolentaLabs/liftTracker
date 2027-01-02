@@ -93,6 +93,7 @@
         <item quantity="other">%1$d serie in %2$d min</item>
     </plurals>
     <string name="complete_finish">Termina</string>
+    <string name="finished_title">Allenamento terminato</string>
     <string name="saved_title">Allenamento salvato sull\'orologio</string>
     <string name="saved_text">Apri liftTracker sul telefono, con l\'orologio vicino, per averlo anche lì.</string>
     <string name="saved_close">Chiudi</string>

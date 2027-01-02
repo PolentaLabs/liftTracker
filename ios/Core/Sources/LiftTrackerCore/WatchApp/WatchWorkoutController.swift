@@ -24,7 +24,8 @@ public final class WatchWorkoutController {
     /// The web app refuses a whole message holding more.
     private static let maxBpm = 300.0
     /// How long the phone is waited for before saying that a finished workout is on the watch only.
-    private static let ackWaitMs: Int64 = 2_000
+    /// How long "Workout finished" stays; the phone has as long to answer.
+    private static let finishedMs: Int64 = 2_500
 
     private enum SessionPhase: Equatable {
         case starting
@@ -280,9 +281,10 @@ public final class WatchWorkoutController {
             state.begun = Set(store.begunRoutines.keys)
         }
         // Before the workout goes: the screen must know why it went.
-        let wait = sender.isReachable ? Self.ackWaitMs : 0
+        let wait = sender.isReachable ? Self.finishedMs : 0
         state.ended = EndedHere(workoutId: workout, seq: queue.nextSeq, deleted: deleted,
-                                waitUntilElapsedMs: scheduler.elapsedMs + wait)
+                                waitUntilElapsedMs: scheduler.elapsedMs + wait,
+                                doneSets: view.doneSets, trainedMin: screenState().trainedMin)
         clearSet()
         redraw(after: [wait])
         commit(queue.end(workout: workout, atMs: scheduler.nowMs))
