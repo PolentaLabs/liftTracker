@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from "vitest";
 import { en as words, type MessageKey } from "./messages";
-import { diffRoutine, setsText } from "./routinediff";
+import { diffRoutine, setsText, workingSets } from "./routinediff";
 import { unitsOf } from "./units";
 import type { RoutineExercise, RoutineSet } from "./types";
 
@@ -73,4 +73,9 @@ test("the smallest increase of an exercise is said only where there is one", () 
   expect(lines(undefined, null)).toEqual([]);
   expect(lines(undefined, 5)).toEqual([{ what: "increase", before: "automatic", after: "at least 5 kg" }]);
   expect(lines(5, 0)).toEqual([{ what: "increase", before: "at least 5 kg", after: "never" }]);
+});
+
+test("the rest of an exercise is not said again by its sets, another one is", () => {
+  const sets = [{ ...set(6, 20), set_type: "warmup" as const }, { ...set(6, 80), rest_s: 120 }, { ...set(6, 80), rest_s: 180 }];
+  expect(workingSets({ key: "e1", exercise_id: "x", rest_s: 120, sets }).map((s) => s.rest_s)).toEqual([null, 180]);
 });
