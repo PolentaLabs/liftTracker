@@ -29,16 +29,16 @@ export function periodTitle(period: Period, t: ReturnType<typeof useT>, locale: 
 }
 
 /** The muscle map of a period, with arrows to the one before and after. `first` is the first week with training, counted back
- *  from this one. With `jump` a tap on the title chooses a date, for pages without the calendar. Without `sets`
+ *  from this one. With `jump` a tap on the title chooses a date. Without `sets`
  *  there is no figure: cardio works no muscle in particular. */
-export function WeekMap(props: { period: Period; first: number; onEnd: (end: number) => void; note: ReactNode; sets: Record<string, number> | null; low?: boolean; jump?: boolean }) {
+export function WeekMap(props: { period: Period; first: number; onEnd: (end: number) => void; note: ReactNode; sets: Record<string, number> | null; jump?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const { first, onEnd } = props;
   const { span, end } = props.period;
   const now = new Date();
   return (
-    <div className={props.low ? "stagewide weekmap low" : "stagewide weekmap"}>
+    <div className="stagewide weekmap">
       <div className="week-nav">
         <button className="ghost" aria-label={t(span === 1 ? "week.before" : "period.before")} disabled={end + span > first} onClick={() => onEnd(end + span)}>
           <Icon name="back" />

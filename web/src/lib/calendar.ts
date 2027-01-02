@@ -58,3 +58,14 @@ export function calendar(values: Map<string, number>, today: Date, back = 0): Ca
   });
   return { weeks: grid, months };
 }
+
+/** The weeks that touch a month, whole and from Monday: the page shows the days of the months beside it too. */
+export function monthGrid(month: Date): Date[][] {
+  const first = monday(month);
+  const last = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+  const weeks: Date[][] = [];
+  for (let start = first; start <= last; start = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7)) {
+    weeks.push(Array.from({ length: 7 }, (_, d) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + d)));
+  }
+  return weeks;
+}

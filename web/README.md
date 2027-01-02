@@ -11,8 +11,8 @@ Italian: [README.it.md](README.it.md).
 **Train** shows the week, the routine whose turn it is (the one done longest ago) and the
 others. A routine and a workout have the part of the body they train most as their icon,
 coloured by the sets each muscle gets; a cardio session or a workout of one exercise has
-the picture of that exercise. **History** lists weights and cardio together, week by week,
-and **Progress** has the calendar of the year, how regular the training is, how much stronger you are than some time ago, the week's muscles, the trends, each exercise with the load held for three sets, and the health data the phone sends (steps, sleep, body mass). The app follows the
+the picture of that exercise. **History** has a calendar where a tap on a day finds its workouts, with weights and cardio together, week by week,
+and **Progress** has how regular the training is, how much stronger you are than some time ago, the week's muscles, the trends, each exercise with the load held for three sets, and the health data the phone sends (steps, sleep, body mass). The app follows the
 light or dark theme of the device.
 
 Phone and PC run the same app: on a wide screen the tabs move to the left, pages use two
@@ -85,7 +85,7 @@ take precedence over the icon, which stands in their place until they are loaded
 
 ## Muscle map
 
-A finished workout and each week under **History** and **Progress** show the front and the back of
+A finished workout and each week under **Progress** show the front and the back of
 the body, with every muscle coloured by the sets it got (`docs/stats.md`: 1 per
 primary muscle, 0.5 per secondary one). The figure in
 `src/assets/figure-*.webp` is this project's own render (AGPL) of a MakeHuman body (CC0);
