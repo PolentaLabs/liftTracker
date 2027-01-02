@@ -602,6 +602,15 @@ async function refreshCatalog(token: string): Promise<void> {
   if (result.etag) await idb.set("kv", "catalogEtag", result.etag);
 }
 
+/** The name given when this device was connected may have changed on the server since. */
+async function refreshName(token: string): Promise<void> {
+  const { id, name } = (await ask<Me>(token, "GET", "/api/v1/me")).body;
+  if (!state.me || state.me.id !== id || state.me.name === name) return;
+  const me = { ...state.me, name };
+  set({ me });
+  await idb.set("kv", "me", me);
+}
+
 async function refreshProposals(token: string): Promise<void> {
   if (other()?.level === "friend") return;
   const result = await ask<{ proposals: Proposal[] }>(token, "GET", "/api/v1/proposals?status=pending");
@@ -631,6 +640,7 @@ async function pull(token: string): Promise<void> {
     if (!page.body.more) break;
   }
   if (catalog) await refreshCatalog(token);
+  if (!catalogChecked) await refreshName(token);
   catalogChecked = true;
   if (proposals) await refreshProposals(token);
 }
