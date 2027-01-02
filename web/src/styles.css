@@ -36,6 +36,8 @@
   --heat-2: #e5654a;
   --heat-3: #c92e16;
   --heat-4: #841a0c;
+  --on-low: #15171a;
+  --on-high: #ffffff;
   --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
   --gutter: 20px;
   color-scheme: light dark;
@@ -69,6 +71,8 @@
     --heat-2: #a8402c;
     --heat-3: #e2553a;
     --heat-4: #ff9d84;
+    --on-low: #ffffff;
+    --on-high: #121315;
   }
 }
 * { box-sizing: border-box; }
@@ -289,6 +293,24 @@ button.row:has(.tile.tall) { contain-intrinsic-height: 84px; }
 .jump:focus-within { outline: 3px solid color-mix(in srgb, var(--text) 45%, transparent); }
 .weekmap.low .bodies .figure { max-width: 84px; }
 .weekmap.low .scale-note { display: none; }
+.month { display: flex; flex-direction: column; gap: 8px; }
+.month .week-nav { margin-top: 0; }
+.days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.days-grid > small { text-align: center; color: var(--muted); }
+.days-grid button { position: relative; min-width: 0; min-height: 44px; padding: 0; border-radius: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.days-grid .heat-0 { background: none; }
+.days-grid :is(.heat-1, .heat-2) { color: var(--on-low); }
+.days-grid :is(.heat-3, .heat-4) { color: var(--on-high); }
+.days-grid .beside { color: var(--muted); font-weight: 400; }
+.days-grid .beside:not(.heat-0) { background: color-mix(in srgb, var(--heat-2) 18%, var(--bg)); color: var(--text); }
+.return { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; }
+.month .under { display: flex; align-items: center; gap: 8px; }
+.month .under .legend { margin-right: auto; }
+.month .under button { padding-inline: 14px; }
+.days-grid button:disabled { opacity: 0.3; }
+.days-grid .today { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.days-grid button[aria-pressed="true"] { opacity: 1; outline: 3px solid var(--text); outline-offset: 1px; }
+.days-grid i { position: absolute; bottom: 5px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .with-map { display: flex; flex-direction: column; gap: 16px; }
 .scale-note { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
 .scale-note .scale { width: 90px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 25%, var(--muscle-low)), var(--accent)); }
@@ -679,8 +701,8 @@ button.destroy { background: var(--danger); color: var(--bg); }
 .year .turn button:disabled { opacity: 0.25; }
 .year .chosen { fill: none; stroke: var(--text); stroke-width: 2; }
 .year .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
-.year .legend { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.88rem; }
-.year .legend i { width: 13px; height: 13px; border-radius: 3px; }
+.legend { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.88rem; }
+.legend i { width: 13px; height: 13px; border-radius: 3px; }
 .year circle.other-day { fill: var(--text); stroke: var(--bg); stroke-width: 1.5; }
 .year .legend i.other-day { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
 .year .legend i.other-day + span { margin-right: 12px; }
@@ -752,7 +774,7 @@ button.trend { margin: 12px 0 0; }
   .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; align-items: start; }
   .with-map { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 40px; align-items: start; }
   .stays { bottom: 0; }
-  .with-map .weekmap { position: sticky; top: 88px; }
+  .with-map :is(.weekmap, .month) { position: sticky; top: 88px; }
   .weekmap.low .bodies .figure { max-width: 150px; }
   .part { gap: 18px; padding-bottom: 26px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
   .part.joined { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }

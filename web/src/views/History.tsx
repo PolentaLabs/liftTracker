@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { dayKey } from "../lib/calendar";
 import { capital, clock, dates, day, minutes, time } from "../lib/format";
 import { cardioPart, separateSessions, weightsOf } from "../lib/cardio";
 import { muscleSets } from "../lib/muscles";
-import { byWeek, weeksAgo } from "../lib/plan";
+import { byWeek, monday, weeksAgo } from "../lib/plan";
 import { mainRecords } from "../lib/records";
 import { loggedName } from "../lib/search";
 import type { RecordEvent } from "../lib/stats";
@@ -16,15 +17,17 @@ import { timedText } from "../lib/tracking";
 import type { WorkoutHeart } from "../lib/heart";
 import { e1rm, summarize, timeline } from "../lib/workout";
 import { BodyMap } from "./BodyMap";
+import { type Activity, activityPath, otherActivities, YearCalendar } from "./Calendar";
 import { partLine, useCardio } from "./Cardio";
 import { AskAbout, AssistantButton } from "./Chat";
 import { type Done, DoneRow } from "./DoneRow";
 import { HeartCard } from "./Heart";
 import { FeedbackShown, WorkoutComments, WorkoutFeedbackCard } from "./Coach";
+import { MonthCalendar } from "./MonthCalendar";
 import { NextLoads } from "./NextLoads";
 import { recordText, useStats } from "./Progress";
 import { SetTable, showsSpeed } from "./SetTable";
-import { WeekMap, weekTitle } from "./WeekMap";
+import { weekTitle } from "./WeekMap";
 import { ExerciseTile, Groups, GroupTag, Icon, Lines, navigate, Page, setsText, useLocale, useNameLocale, useStore, useT, useUnits } from "../ui";
 
 interface WorkoutStats {
@@ -37,23 +40,41 @@ const FILTERS = ["all", "weights", "cardio"] as const;
 
 type Entry = { started_at: string } & Done;
 
-/** What the list shows, kept while its workouts and the other tabs are looked at. */
-let left: { filter: (typeof FILTERS)[number]; week: number | null } = { filter: "all", week: null };
+/** Weeks listed before the button that shows more: with years of training the page stays short. */
+const WEEKS = 5;
+
+interface Shown {
+  filter: (typeof FILTERS)[number];
+  /** The month of the calendar; null is the one in progress. */
+  month: number | null;
+  day: string | null;
+  year: boolean;
+  weeks: number;
+}
+
+/** What the page shows, kept while its workouts and the other tabs are looked at. */
+let left: Shown = { filter: "all", month: null, day: null, year: false, weeks: WEEKS };
 
 /**
- * Weights and cardio in one list, week by week. A workout with both is under both filters. The panel
- * above shows one week with its muscles; going back in time moves the list too, which starts from that week.
+ * The calendar finds a day, the list below shows what was done. A day chosen brings the list to that day, then to the
+ * rest of its week; another month brings it to the last week of that month. Without a choice it starts from the latest.
  */
 export function History() {
   const state = useStore();
   const t = useT();
   const locale = useLocale();
   const cardio = useCardio();
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>(left.filter);
-  const [chosen, setChosen] = useState<number | null>(left.week);
-  useEffect(() => {
-    left = { filter, week: chosen };
-  }, [filter, chosen]);
+  const activity = useStats<Activity>(activityPath).data;
+  const [shown, setShown] = useState(left);
+  const { filter, day: chosen } = shown;
+  const show = (next: Partial<Shown>) => {
+    left = { ...left, ...next };
+    setShown(left);
+  };
+  const choose = (day: string | null) => {
+    const date = day ? new Date(`${day}T12:00:00`) : null;
+    show({ day, year: false, weeks: WEEKS, ...(shown.year && date ? { month: new Date(date.getFullYear(), date.getMonth(), 1).getTime() } : {}) });
+  };
   const workouts = [...state.workouts.values()].filter((w) => !w.deleted_at && w.id !== state.activeWorkoutId);
   const entries: Entry[] = [
     ...workouts
@@ -62,25 +83,49 @@ export function History() {
     ...(filter === "weights" ? [] : separateSessions(cardio.sessions, workouts, state.exercises).map((c) => ({ started_at: c.started_at, cardio: c }))),
   ];
   const now = new Date();
-  const agoOf = (e: Entry) => weeksAgo(new Date(e.started_at), now);
-  const ago = entries.map(agoOf);
-  // The last week with something in it, until another one is chosen: on a Monday the page is not empty.
-  const week = chosen ?? (ago.length ? Math.min(...ago) : 0);
-  const ofWeek = entries.filter((_, i) => ago[i] === week);
-  const lifted = ofWeek.flatMap((e) => ("workout" in e && !e.part?.only ? [e.workout] : []));
-  const listed = chosen !== null ? entries.filter((e) => agoOf(e) >= week) : entries;
-  const count = (n: number) =>
-    n === 1 ? t(filter === "cardio" ? "progress.cardioOne" : "history.countOne") : t(filter === "cardio" ? "progress.cardioCount" : "history.count", { n });
+  const month = shown.month !== null ? new Date(shown.month) : new Date(now.getFullYear(), now.getMonth(), 1);
   const seconds = (e: Entry) =>
     ("cardio" in e ? e.cardio.summary?.duration_s : e.part && filter === "cardio" ? e.part.durationS : summarize(e.workout).durationS) ?? 0;
-  const spent = ofWeek.reduce((sum, e) => sum + seconds(e), 0);
+  const values = new Map<string, number>();
+  for (const e of entries) {
+    const key = dayKey(new Date(e.started_at));
+    // Done but without a length: still a day of training.
+    values.set(key, (values.get(key) ?? 0) + Math.max(1, seconds(e)));
+  }
+  const oldest = entries.length ? new Date(Math.min(...entries.map((e) => Date.parse(e.started_at)))) : now;
+  const until = chosen
+    ? monday(new Date(`${chosen}T12:00:00`), -1)
+    : shown.month !== null
+      ? monday(new Date(month.getFullYear(), month.getMonth() + 1, 0), -1)
+      : null;
+  // The day chosen comes first, then the others of its week and the weeks before.
+  const ofDay = entries.filter((e) => dayKey(new Date(e.started_at)) === chosen);
+  const outside = chosen && filter !== "weights" ? otherActivities(activity, chosen, t) : [];
+  const weeks = byWeek(entries.filter((e) => !ofDay.includes(e) && (!until || new Date(e.started_at) < until)));
+  const summary = (items: Entry[]) => {
+    const n = items.length;
+    const spent = items.reduce((sum, e) => sum + seconds(e), 0);
+    const count = n === 1 ? t(filter === "cardio" ? "progress.cardioOne" : "history.countOne") : t(filter === "cardio" ? "progress.cardioCount" : "history.count", { n });
+    return [count, spent > 0 && minutes(spent)].filter(Boolean).join(" · ");
+  };
   const weekday = (iso: string) => capital(new Date(iso).toLocaleDateString(dates(locale), { weekday: "short", day: "numeric" }));
+  const rows = (items: Entry[], named = false) => (
+    <div className="rows many">
+      {items.map((entry) => (
+        <DoneRow key={"cardio" in entry ? entry.cardio.id : entry.workout.id} item={entry} day={named ? undefined : weekday(entry.started_at)} cardio={filter === "cardio"} onOpen={navigate} />
+      ))}
+    </div>
+  );
+  const ofMonth = entries.filter((e) => {
+    const d = new Date(e.started_at);
+    return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
+  });
   return (
     <Page title={t("nav.history")} actions={<AssistantButton />}>
       {(entries.length > 0 || filter !== "all") && (
         <div className="chips">
           {FILTERS.map((f) => (
-            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <button key={f} aria-pressed={filter === f} onClick={() => show({ filter: f })}>
               {t(f === "cardio" ? "cardio.title" : `history.${f}`)}
             </button>
           ))}
@@ -88,44 +133,59 @@ export function History() {
       )}
       {entries.length === 0 && <p className="muted">{filter === "cardio" ? t(LOCAL_BUILD ? "local.noCardio" : "cardio.empty") : t(other() ? "history.emptyOther" : "history.empty")}</p>}
       {cardio.failed && filter !== "weights" && <p className="muted">{t("history.cardioOffline")}</p>}
+      {entries.length > 0 && shown.year && (
+        <>
+          <button className="return" onClick={() => show({ year: false })}>
+            <Icon name="back" size={20} />
+            {t("month.close")}
+          </button>
+          <YearCalendar first={weeksAgo(oldest, now)} onDay={choose} />
+        </>
+      )}
       {entries.length > 0 && (
-        <div className="with-map">
-          <WeekMap
-            low
-            jump
-            period={{ span: 1, end: week }}
-            first={Math.max(...ago, week)}
-            onEnd={setChosen}
-            note={[count(ofWeek.length), spent > 0 && minutes(spent)].filter(Boolean).join(" · ")}
-            sets={filter === "cardio" ? null : muscleSets(lifted, state.exercises)}
-          />
+        <div className={shown.year ? undefined : "with-map"}>
+          {!shown.year && (
+            <MonthCalendar
+              month={month}
+              first={new Date(oldest.getFullYear(), oldest.getMonth(), 1)}
+              values={values}
+              others={new Set(filter === "weights" ? [] : activity?.days.map((d) => d.date))}
+              chosen={chosen}
+              note={summary(ofMonth)}
+              onMonth={(m) => show({ month: m.getTime(), day: null, weeks: WEEKS })}
+              onDay={choose}
+              onYear={() => show({ year: true })}
+              onLatest={chosen || shown.month !== null ? () => show({ month: null, day: null, weeks: WEEKS }) : undefined}
+            />
+          )}
           <div className="stack">
-            {chosen !== null && chosen > Math.min(...ago) && (
-              <button className="link" onClick={() => setChosen(null)}>
-                <Icon name="back" size={20} />
-                {t("history.latest")}
-              </button>
+            {chosen && (
+              <section>
+                <h2>{capital(new Date(`${chosen}T12:00:00`).toLocaleDateString(dates(locale), { weekday: "long", day: "numeric", month: "long" }))}</h2>
+                                {ofDay.length > 0 ? rows(ofDay, true) : outside.length === 0 && <p className="muted">{capital(t("calendar.rest"))}</p>}
+                {outside.length > 0 && <p className="muted">{t("calendar.others")}: {outside.join(" · ")}</p>}
+              </section>
             )}
-            {byWeek(listed).map(({ monday, items }) => (
-              <section key={monday.getTime()}>
-                {/* The panel above says the same of its week; beside it, on a wide page, the list keeps its titles. */}
-                <h2 className={weeksAgo(monday, now) === week ? "wide-only" : undefined}>
-                  {weekTitle(monday, t, locale)}
-                  <small>{count(items.length)}</small>
+            {weeks.slice(0, shown.weeks).map(({ monday: start, items }) => (
+              <section key={start.getTime()}>
+                <h2>
+                  {chosen && weeksAgo(start, now) === weeksAgo(new Date(`${chosen}T12:00:00`), now) ? (
+                    t("history.restOfWeek")
+                  ) : (
+                    <>
+                      {weekTitle(start, t, locale)}
+                      <small>{summary(items)}</small>
+                    </>
+                  )}
                 </h2>
-                <div className="rows many">
-                  {items.map((entry) => (
-                    <DoneRow
-                      key={"cardio" in entry ? entry.cardio.id : entry.workout.id}
-                      item={entry}
-                      day={weekday(entry.started_at)}
-                      cardio={filter === "cardio"}
-                      onOpen={navigate}
-                    />
-                  ))}
-                </div>
+                {rows(items)}
               </section>
             ))}
+            {weeks.length > shown.weeks && (
+              <button className="big" onClick={() => show({ weeks: shown.weeks + WEEKS })}>
+                {t("history.older")}
+              </button>
+            )}
           </div>
         </div>
       )}

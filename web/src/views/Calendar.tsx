@@ -32,6 +32,15 @@ export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone |
 
 export const activityPath = `/api/v1/stats/activity?time_zone=${encodeURIComponent(timeZone())}`;
 
+/** What the phone knows of a day, in words: "Snow 2 h 10". */
+export const otherActivities = (activity: Activity | null, day: string, t: ReturnType<typeof useT>) =>
+  (activity?.days ?? [])
+    .filter((a) => a.date === day)
+    .map((a) => {
+      const key = activityKey(a.type);
+      return `${key ? t(key) : activityName(a.type)} ${minutes(a.duration_min * 60)}`;
+    });
+
 const valueOf = (d: Day, measure: Measure) => (measure === "time" ? d.duration_s + d.cardio_duration_s : d.volume_kg);
 
 const CELL = 18;
@@ -44,20 +53,14 @@ let left: { measure: Measure; day: string | null; scroll: number | null } = { me
 
 /** The last year, one square a day, darker the more was done. Pointing at a day reads it, choosing it lists its workouts.
  *  With `period` the weeks looked at elsewhere on the page are outlined, and choosing a day tells its week to `onWeek`. */
-export function YearCalendar(props: { first?: number; period?: Period; onWeek?: (week: number) => void }) {
+export function YearCalendar(props: { first?: number; period?: Period; onWeek?: (week: number) => void; onDay?: (day: string) => void }) {
   const t = useT();
   const locale = useLocale();
   const u = useUnits();
   const { data } = useStats<{ periods: Day[] }>(`/api/v1/stats/periods?group=day&time_zone=${encodeURIComponent(timeZone())}`);
   const activity = useStats<Activity>(activityPath).data;
   const others = useMemo(() => new Set(activity?.days.map((d) => d.date)), [activity]);
-  const othersOn = (day: string) =>
-    (activity?.days ?? [])
-      .filter((a) => a.date === day)
-      .map((a) => {
-        const key = activityKey(a.type);
-        return `${key ? t(key) : activityName(a.type)} ${minutes(a.duration_min * 60)}`;
-      });
+  const othersOn = (day: string) => otherActivities(activity, day, t);
   const [measure, setMeasure] = useState(left.measure);
   const [chosen, setChosen] = useState(left.day);
   const end = props.period?.end ?? 0;
@@ -93,6 +96,7 @@ export function YearCalendar(props: { first?: number; period?: Period; onWeek?: 
   if (!data) return null;
 
   const choose = (day: string | null) => {
+    if (day && props.onDay) return props.onDay(day);
     left = { ...left, day };
     setChosen(day);
     if (day) props.onWeek?.(agoOf({ start: day }, new Date()));
