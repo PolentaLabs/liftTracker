@@ -69,7 +69,7 @@ test("every setting the search knows has its mark in a page", () => {
 test("a new choice in the settings is in the search too", () => {
   const holders = ["More.tsx", "Animations.tsx", "Backup.tsx", "ImportHistory.tsx", "MyData.tsx", "Assistant.tsx", "Devices.tsx"];
   // Headings of what is already found by its parts, and the parts of a choice that is already there.
-  const known = ['{t("more.workout")}', "{t(`more.group.${group}`)}", "WithoutAsking", '{t("leave.type"', '{t("assistant.for")}', "checked={ahead}", "checked={profile.ai_can_apply", "checked={state.profile.rest_beep_"];
+  const known = ['{t("more.workout")}', "{t(`more.group.${group}`)}", "WithoutAsking", '{t("leave.type"', '{t("assistant.for")}', "checked={ahead}", "checked={on}", "checked={profile.ai_can_apply", "checked={state.profile.rest_beep_"];
   const loose = views
     .filter(([file]) => holders.includes(file))
     .flatMap(([file, text]) => [...text.matchAll(/<(h2|label className="(field|check)")>[\s\S]{0,140}/g)].map((m) => `${file}: ${m[0].slice(0, 140)}`))

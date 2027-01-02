@@ -6,7 +6,7 @@ import { answerInPage } from "./lib/api";
 import { other } from "./lib/other";
 import { host } from "./lib/host";
 import { watchKeyboard } from "./lib/keyboard";
-import { LOCAL_BUILD } from "./lib/local";
+import { LOCAL_BUILD, SERVER } from "./lib/local";
 import { followHost, getState, load, sync } from "./lib/store";
 import { followWorkout } from "./lib/live";
 import { serverPage } from "./lib/pairing";
@@ -14,6 +14,7 @@ import { startPhone } from "./lib/phone";
 import { startTreadmill } from "./lib/treadmill";
 import { startUpdates } from "./lib/update";
 import { recordingChanged, startWatch } from "./lib/watch-link";
+import { startServed } from "./local/served";
 import { OpenElsewhere } from "./views/Setup";
 import "./styles.css";
 
@@ -58,6 +59,7 @@ let arrived: (() => Promise<void>) | null = null;
 
 void begin.then(async () => {
   startPhone();
+  if (SERVER) startServed();
   if (import.meta.env.MODE === "serverless") {
     const hand = await import("./local/hand");
     hand.listenLeaving();

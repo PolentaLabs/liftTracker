@@ -9,6 +9,7 @@ import { forgetOthers, idb, writeKv } from "./idb";
 import { nowIso, uuidv7 } from "./ids";
 import { host } from "./host";
 import { LOCAL_BUILD, LOCAL_TOKEN, SERVER } from "./local";
+import { AHEAD, deleteFiles } from "../local/files";
 import { deviceLabel } from "./pairing";
 import { type Change, docKey, endpoint, planPull, pushOutcome } from "./sync";
 import type { DocKind, Exercise, Gym, Measurement, Profile, Proposal, Routine, Workout } from "./types";
@@ -245,6 +246,10 @@ export async function signOut(): Promise<void> {
   await idb.clear();
   await forgetOthers();
   localStorage.removeItem(LEFT);
+  if (SERVER) {
+    localStorage.removeItem(AHEAD);
+    await deleteFiles().catch(() => undefined);
+  }
   // The copy of the phone app goes before the first page looks for it.
   if (LOCAL_BUILD) host()?.copyKeep?.("");
   set({
