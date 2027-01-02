@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { repsUnit } from "../lib/routine";
 import { dates, kg, minutes } from "../lib/format";
 import type { MessageKey } from "../lib/messages";
 import { loggedName } from "../lib/search";
-import { ExerciseTile, Lines, navigate, useLocale, useNameLocale, useStore, useT, useUnits } from "../ui";
+import { ExerciseTile, Icon, Lines, navigate, useLocale, useNameLocale, useStore, useT, useUnits } from "../ui";
 import { BodyMap } from "./BodyMap";
 import { timeZone } from "./Calendar";
 import { Chart, useStats } from "./Progress";
@@ -64,7 +64,7 @@ export function Consistency() {
   return (
     <>
       <h3>{t("effort.recent")}</h3>
-      <div className="facts">
+      <div className="facts compared">
         {facts.map((f) => (
           <div key={f.label}>
             <b>{f.value(recent)}</b>
@@ -87,14 +87,14 @@ export function Consistency() {
 let left: Span | null = null;
 
 /** How much stronger than some time ago: on the whole, muscle by muscle, exercise by exercise. */
-export function Strength() {
+export function Strength(props: { rest: (compared: Set<string>) => ReactNode }) {
   const state = useStore();
   const t = useT();
   const locale = useLocale();
   const u = useUnits();
   const naming = useNameLocale();
   const [chosen, setChosen] = useState(left);
-  const base = useStats<ProgressStats>(path(12)).data;
+  const { data: base, failed } = useStats<ProgressStats>(path(12));
   const first = base?.consistency.first_day;
   const age = base && first ? Math.round((Date.parse(base.today) - Date.parse(first)) / 86_400_000) : 0;
   // Only the times whose four weeks are all in the history; three months ago unless the history is shorter.
@@ -105,7 +105,8 @@ export function Strength() {
   // While another time is being read the numbers before stay, dimmed.
   const last = useRef(answer);
   if (answer) last.current = answer;
-  if (!base) return null;
+  // The whole list only when there is nothing to compare, not while the answer is on its way.
+  if (!base) return failed ? props.rest(new Set()) : null;
   const missing = span !== 12 && other.failed && !answer;
   const data = missing ? undefined : last.current;
   const start = first ? new Date(`${first}T12:00:00`) : new Date();
@@ -113,7 +114,7 @@ export function Strength() {
 
   const percent = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${kg(Math.abs(Math.round(value)), locale)}%`;
   const moreReps = (n: number) => repsUnit(`${n > 0 ? "+" : "−"}${Math.abs(n)}`, t);
-  const set = (b: Best) => (b.load_kg ? `${u.load(b.load_kg)} × ${repsUnit(b.reps, t)}` : repsUnit(b.reps, t));
+  const set = (b: Best) => (b.load_kg ? `${u.load(b.load_kg)} × ${repsUnit(b.reps, t)}` : repsUnit(b.reps, t)).replaceAll(" ", "\u00a0");
   const short = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(dates(locale), { day: "numeric", month: "short", year: "2-digit" });
   const loaded = data?.exercises.filter((e) => e.measure !== "reps" && e.change_percent !== null).length ?? 0;
   // One exercise that tripled its load must not flatten the bars of the others.
@@ -158,7 +159,7 @@ export function Strength() {
                   </div>
                   <small className="muted">{loaded === 1 ? t("strength.averageOne") : t("strength.average", { n: loaded })}</small>
                 </div>
-                <Chart kind="line" title={t("strength.trend")} unit="%" points={data.trend.map((p) => ({ label: short(p.date), value: p.change_percent }))} />
+                <Chart kind="line" title={t("strength.trend")} unit="%" points={data.trend.map((p) => ({ label: short(p.date), value: Math.abs(p.change_percent) < 10 ? p.change_percent : Math.round(p.change_percent) }))} />
                 </div>
                 <div>
                 <h3>{t("strength.figure")}</h3>
@@ -179,23 +180,26 @@ export function Strength() {
                     <span className="grow">
                       <b>{loggedName(ref, state.exercises, naming)}</b>
                       <small>
-                        {set(e.before)} → {set(e.now)}
+                        {set(e.before)} {`→\u00a0${set(e.now)}`}
                       </small>
                     </span>
                     <span className={`gain ${(e.change_percent ?? 0) < 0 ? "down" : ""} ${e.measure === "reps" ? "reps" : ""}`}>
                       <b>{e.change_percent === null ? moreReps(e.now.reps - e.before.reps) : percent(e.change_percent)}</b>
                       {e.change_percent !== null && Math.round(e.change_percent) !== 0 && <i style={{ width: `${Math.min(100, (100 * Math.abs(e.change_percent)) / most)}%` }} />}
                     </span>
+                    <Icon name="next" size={20} />
                   </button>
                 );
               })}
             </div>
+            {props.rest(new Set(data.exercises.map((e) => e.exercise_id)))}
             <details>
               <summary>{t("fitness.how")}</summary>
               <Lines text={t("strength.help")} />
             </details>
         </div>
       )}
+      {(spans.length === 0 || missing || data?.exercises.length === 0) && props.rest(new Set())}
     </>
   );
 }

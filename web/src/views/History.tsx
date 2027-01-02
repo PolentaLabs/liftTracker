@@ -3,6 +3,7 @@ import { useState } from "react";
 import { dayKey } from "../lib/calendar";
 import { capital, clock, dates, day, minutes, time } from "../lib/format";
 import { cardioPart, separateSessions, weightsOf } from "../lib/cardio";
+import { lastWorkingSet, RIR } from "../lib/feedback";
 import { muscleSets } from "../lib/muscles";
 import { byWeek, monday, weeksAgo } from "../lib/plan";
 import { mainRecords } from "../lib/records";
@@ -237,10 +238,10 @@ export function WorkoutDetail(props: { id: string }) {
         {capital(day(w.started_at, locale, w.time_zone))} · {time(w.started_at, locale, w.time_zone)}
       </p>
       {correctable && activeWorkout(state) !== undefined && <p className="muted">{t("history.reopenLater")}</p>}
-      <div className="cols">
+      <div className="cols result-first">
       <div>
       {Object.keys(worked).length > 0 && (
-        <section className="stagewide">
+        <section className="stagewide brief">
           <BodyMap sets={worked} full={6} />
         </section>
       )}
@@ -292,8 +293,41 @@ export function WorkoutDetail(props: { id: string }) {
         </section>
       )}
       {w.routine_id && w.ended_at && <NextLoads key={`next-${w.id}`} routine={state.routines.get(w.routine_id)} workoutId={w.id} />}
-      {other() ? <FeedbackShown workout={w} /> : <WorkoutFeedbackCard key={w.id} workout={w} />}
       {synced && <WorkoutComments id={w.id} />}
+      {other() ? <FeedbackShown workout={w} /> : <WorkoutFeedbackCard key={w.id} workout={w} />}
+      <div className="stack after">
+      {stats?.heart && <HeartCard heart={stats.heart} workout={w} />}
+      {rows.length > 1 && (
+        <details>
+          <summary>{t("history.timeline")}</summary>
+          <p className="muted">{t("history.timelineHelp")}</p>
+          <table className="timeline">
+            <tbody>
+              {rows.map((r) => {
+                const over = r.plannedRestS !== null && !r.changeover ? r.sincePreviousS - r.plannedRestS : 0;
+                const detail = [
+                  r.warmup && t("set.warmup"),
+                  r.changeover && t("history.changeover"),
+                  over > 60 && t("history.over", { time: clock(over) }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <tr key={r.setId} className={over > 60 ? "slow" : ""}>
+                    <td>{time(r.endedAt, locale, w.time_zone)}</td>
+                    <td>
+                      {state.exercises.has(r.exerciseId) || refs.has(r.exerciseId) ? loggedName(refs.get(r.exerciseId)!, state.exercises, naming) : r.exerciseName} {r.number}
+                      {detail && <small className={`detail${over > 60 ? "" : " muted"}`}>{detail}</small>}
+                    </td>
+                    <td className="right">{clock(r.sincePreviousS)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </details>
+      )}
+      </div>
       </div>
       <div>
       <h2>{t("history.sets")}</h2>
@@ -301,6 +335,7 @@ export function WorkoutDetail(props: { id: string }) {
         <Groups items={w.exercises} keyOf={(e) => e.id}>
         {(e, tag) => {
           const best = e1rm(e.sets);
+          const left = lastWorkingSet(e)?.rir;
           const name = loggedName(e.exercise, state.exercises, naming);
           return (
             // The whole block opens the trend; the button in it is for the keyboard and for screen readers.
@@ -313,6 +348,7 @@ export function WorkoutDetail(props: { id: string }) {
                     {name}
                   </b>
                   {best !== null && <small>{t("history.e1rm", { load: u.weight(best) })}</small>}
+                  {left != null && <small>{t("history.repsLeft", { n: `${left}${left >= RIR.at(-1)! ? "+" : ""}` })}</small>}
                 </span>
                 <Icon name="next" size={20} />
               </button>
@@ -354,39 +390,6 @@ export function WorkoutDetail(props: { id: string }) {
         </button>
       ))}
       </div>
-      </div>
-      <div className="cols">
-      {stats?.heart && <HeartCard heart={stats.heart} workout={w} />}
-      {rows.length > 1 && (
-        <section>
-          <h2>{t("history.timeline")}</h2>
-          <p className="muted">{t("history.timelineHelp")}</p>
-          <table className="timeline">
-            <tbody>
-              {rows.map((r) => {
-                const over = r.plannedRestS !== null && !r.changeover ? r.sincePreviousS - r.plannedRestS : 0;
-                const detail = [
-                  r.warmup && t("set.warmup"),
-                  r.changeover && t("history.changeover"),
-                  over > 60 && t("history.over", { time: clock(over) }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ");
-                return (
-                  <tr key={r.setId} className={over > 60 ? "slow" : ""}>
-                    <td>{time(r.endedAt, locale, w.time_zone)}</td>
-                    <td>
-                      {state.exercises.has(r.exerciseId) || refs.has(r.exerciseId) ? loggedName(refs.get(r.exerciseId)!, state.exercises, naming) : r.exerciseName} {r.number}
-                      {detail && <small className={`detail${over > 60 ? "" : " muted"}`}>{detail}</small>}
-                    </td>
-                    <td className="right">{clock(r.sincePreviousS)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </section>
-      )}
       </div>
       {correctable && synced && <AskAbout label={t("chat.openWorkout")} words={t("chat.aboutWorkout", { name: w.name, day: day(w.started_at, locale, w.time_zone) })} />}
       {correctable && (

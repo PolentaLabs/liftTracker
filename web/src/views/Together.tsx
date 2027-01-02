@@ -6,7 +6,7 @@ import { capital, pastDay } from "../lib/format";
 import type { MessageKey } from "../lib/messages";
 import { receivedPath, useReceived } from "../lib/received";
 import { getState, openOther } from "../lib/store";
-import { Icon, navigate, Page, useLocale, useT } from "../ui";
+import { Icon, Lines, navigate, Page, useLocale, useT } from "../ui";
 import { AssistantButton } from "./Chat";
 import { CoachMay } from "./CoachInvite";
 import { type CopyState, hostOf } from "./Copy";
@@ -18,22 +18,112 @@ function PersonRow(props: { who: Friend; onOpen: () => void }) {
   const t = useT();
   const locale = useLocale();
   const { name, last } = props.who;
-  const picture = last?.kind ? { name: last.name, ...machinePicture(last.kind) } : last?.exercise && { name: last.exercise.name, name_it: last.exercise.name_it ?? undefined, source_ref: last.exercise.source_ref ?? undefined };
   return (
     <button className="row" onClick={props.onOpen}>
-      {last ? (
-        <WorkoutIcon sets={last.sets_per_muscle} exercises={picture ? [picture] : []} />
-      ) : (
-        <span className="tile tall" aria-hidden="true">
-          {name.slice(0, 1).toUpperCase()}
-        </span>
-      )}
+      <Face who={props.who} />
       <span className="grow">
         <b>{name}</b>
         {last !== undefined && <small>{last ? `${capital(pastDay(last.started_at, locale))} · ${last.name}` : t("groups.nothingYet")}</small>}
       </span>
       <Icon name="next" size={20} />
     </button>
+  );
+}
+
+/** The muscles of the last workout, or the first letter of who shows none. */
+function Face(props: { who: Named & { last?: Friend["last"] } }) {
+  const { name, last } = props.who;
+  const picture = last?.kind ? { name: last.name, ...machinePicture(last.kind) } : last?.exercise && { name: last.exercise.name, name_it: last.exercise.name_it ?? undefined, source_ref: last.exercise.source_ref ?? undefined };
+  return last ? (
+    <WorkoutIcon sets={last.sets_per_muscle} exercises={picture ? [picture] : []} />
+  ) : (
+    <span className="tile tall" aria-hidden="true">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+/** Sends one answer of this person, and shows what the server makes of it. */
+function usePut() {
+  const [error, setError] = useState<MessageKey | null>(null);
+  const put = async (path: string, body: unknown) => {
+    setError(null);
+    try {
+      setAround((await request<Around>(getState().token, "PUT", `/api/v1${path}`, body)).body);
+    } catch (e) {
+      setError(e instanceof ApiFailure && e.status === null ? "setup.offline" : "setup.failed");
+    }
+  };
+  return { error, setError, put };
+}
+
+/** With whom this person shares, and what goes with it. */
+function Sharing(props: { around: Around; put: (path: string, body: unknown) => Promise<void> }) {
+  const t = useT();
+  const { around, put } = props;
+  const { groups } = around;
+  const share = (g: Named) => (g.name ? t("groups.share", { name: g.name }) : t("groups.shareMain"));
+  const shareWith = (g: Named, friends: boolean) => void put(`/me/groups/${g.id}`, { friends });
+
+  const choices = around.friends_see && (
+    <div role="group" className="choices" aria-labelledby="friends-see">
+      <p id="friends-see">{t("groups.see")}</p>
+      {CHOICES.map((c) => (
+        <label key={c} className="check">
+          <input type="checkbox" checked={around.friends_see![c]} onChange={(e) => void put("/me/friends-see", { [c]: e.target.checked })} />
+          <span>
+            {t(`groups.see.${c}`)}
+            {c === "session_notes" && (
+              <>
+                <br />
+                <small className="muted">{t("groups.see.session_notes_help")}</small>
+              </>
+            )}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+
+  return (
+    <>
+      <Lines muted text={t("groups.friendsHelp")} />
+      {/* One group and nothing shared yet: the one thing to do here, after what goes with it. */}
+      {groups.length === 1 && !groups[0]!.friends ? (
+        <>
+          {choices}
+          <button className="primary big" onClick={() => shareWith(groups[0]!, true)}>
+            {share(groups[0]!)}
+          </button>
+        </>
+      ) : (
+        <>
+          <div>
+            {groups.map((g) => (
+              <label key={g.id} className="check">
+                <input type="checkbox" checked={g.friends} onChange={(e) => shareWith(g, e.target.checked)} />
+                {share(g)}
+              </label>
+            ))}
+          </div>
+          {choices}
+        </>
+      )}
+    </>
+  );
+}
+
+/** What friends see: chosen once, so it has a page of its own. */
+export function SharingPage() {
+  const t = useT();
+  const { around, failed } = useAround();
+  const { error, put } = usePut();
+  useEffect(() => void readAround(), []);
+  return (
+    <Page title={t("groups.sharing")} back="/people" narrow>
+      {(error || (failed && !around)) && <p className="error" role="alert">{t(error ?? "setup.offline")}</p>}
+      {around && (around.groups.length > 0 ? <Sharing around={around} put={put} /> : <p>{t("groups.none")}</p>)}
+    </Page>
   );
 }
 
@@ -45,27 +135,16 @@ export function Together() {
   const received = useReceived();
   const copy = useStats<CopyState>("/api/v1/me/copy").data;
   const there = useStats<{ friends: Friend[] }>(copy?.connected ? "/api/v1/me/copy/friends" : null);
-  const [error, setError] = useState<MessageKey | null>(null);
+  const { error, setError, put } = usePut();
   useEffect(() => void readAround(), []);
   const inGroup = (around?.groups.length ?? 0) > 0;
   useEffect(() => {
     if (inGroup) markSeen(getState().me?.id, [GROUPS]);
   }, [inGroup]);
 
-  const put = async (path: string, body: unknown) => {
-    setError(null);
-    try {
-      setAround((await request<Around>(getState().token, "PUT", `/api/v1${path}`, body)).body);
-    } catch (e) {
-      setError(e instanceof ApiFailure && e.status === null ? "setup.offline" : "setup.failed");
-    }
-  };
   const open = (who: Named & { invited?: boolean }, level: "friend" | "coach") => {
     openOther({ id: who.id, name: who.name, level, ...(level === "coach" && who.invited && { invited: true }) }).catch(() => setError("setup.failed"));
   };
-  const share = (g: Named) => (g.name ? t("groups.share", { name: g.name }) : t("groups.shareMain"));
-  const shareWith = (g: Named, friends: boolean) => void put(`/me/groups/${g.id}`, { friends });
-
   const asking = askingCoaches(around);
   const waiting = around?.coaches.filter((c) => !c.accepted && !asking.includes(c)) ?? [];
   const mine = around?.coaches.filter((c) => c.accepted) ?? [];
@@ -88,26 +167,6 @@ export function Together() {
         {asks && <button onClick={() => answerLater(c.id)}>{t("groups.coachLater")}</button>}
       </div>
     </section>
-  );
-
-  const choices = around?.friends_see && (
-    <div role="group" className="choices" aria-labelledby="friends-see">
-      <p id="friends-see">{t("groups.see")}</p>
-      {CHOICES.map((c) => (
-        <label key={c} className="check">
-          <input type="checkbox" checked={around.friends_see![c]} onChange={(e) => void put("/me/friends-see", { [c]: e.target.checked })} />
-          <span>
-            {t(`groups.see.${c}`)}
-            {c === "session_notes" && (
-              <>
-                <br />
-                <small className="muted">{t("groups.see.session_notes_help")}</small>
-              </>
-            )}
-          </span>
-        </label>
-      ))}
-    </div>
   );
 
   return (
@@ -138,9 +197,7 @@ export function Together() {
           <div className="rows">
             {mine.map((c) => (
               <button key={c.id} className="row" onClick={() => navigate(`/people/coach/${c.id}`)}>
-                <span className="tile" aria-hidden="true">
-                  {c.name.slice(0, 1).toUpperCase()}
-                </span>
+                <Face who={around?.friends.find((f) => f.id === c.id) ?? c} />
                 <span className="grow">
                   <b>{c.name}</b>
                   <small>{t("groups.writes")}</small>
@@ -205,31 +262,24 @@ export function Together() {
       )}
 
       {around && groups.length === 0 && alone && <p>{t("groups.none")}</p>}
-      {groups.length > 0 && (
+      {groups.length === 1 && !sharing && (
         <section className="stack">
           <h2>{t("groups.sharing")}</h2>
-          <p className="muted">{t("groups.friendsHelp")}</p>
-          {/* One group and nothing shared yet: the one thing to do here, after what goes with it. */}
-          {groups.length === 1 && !sharing ? (
-            <>
-              {choices}
-              <button className="primary big" onClick={() => shareWith(groups[0]!, true)}>
-                {share(groups[0]!)}
-              </button>
-            </>
-          ) : (
-            <>
-              <div>
-                {groups.map((g) => (
-                  <label key={g.id} className="check">
-                    <input type="checkbox" checked={g.friends} onChange={(e) => shareWith(g, e.target.checked)} />
-                    {share(g)}
-                  </label>
-                ))}
-              </div>
-              {choices}
-            </>
-          )}
+          <Sharing around={around!} put={put} />
+        </section>
+      )}
+      {groups.length > 0 && (groups.length > 1 || sharing) && (
+        <section className="stack">
+          <h2>{t("groups.sharing")}</h2>
+          <div className="rows">
+            <button className="row" onClick={() => navigate("/people/sharing")}>
+              <span className="grow">
+                <b>{t(sharing ? "groups.sharingOn" : "groups.sharingOff")}</b>
+                <small>{t("groups.sharingHelp")}</small>
+              </span>
+              <Icon name="next" size={20} />
+            </button>
+          </div>
         </section>
       )}
 

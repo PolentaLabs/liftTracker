@@ -201,7 +201,7 @@ function StopCoaching() {
   const [failed, setFailed] = useState(false);
   const { id, name } = other()!;
   const stop = async () => {
-    if (!(await ask({ text: t("athlete.stopConfirm", { name }), action: t("athlete.stop"), danger: true }))) return;
+    if (!(await ask({ text: t("athlete.stopConfirm", { name }), action: t("athlete.stop", { name }), danger: true }))) return;
     setFailed(false);
     try {
       // In one's own name, not in the place of the person.
@@ -219,7 +219,7 @@ function StopCoaching() {
     <>
       {failed && <p className="error" role="alert">{t("setup.failed")}</p>}
       <button className="big danger" onClick={() => void stop()}>
-        {t("athlete.stop")}
+        {t("athlete.stop", { name })}
       </button>
     </>
   );

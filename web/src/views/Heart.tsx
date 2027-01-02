@@ -55,13 +55,14 @@ export function HeartCard(props: { heart: WorkoutHeart; workout: Workout }) {
       <Chart whole span={10} kind="line" title={t("heart.chart")} unit="bpm" points={points} marks={setMarks(h, w.started_at)} />
       {h.sets.length > 0 && (
         <>
-          <small className="muted">
-            {t("heart.chartHelp")} {t("heart.recoveryHelp")}
-          </small>
+          <small className="muted">{t("heart.chartHelp")}</small>
+          <details>
+          <summary>{t("heart.perExercise")}</summary>
+          <p className="muted">{t("heart.recoveryHelp")}</p>
           <table className="timeline">
             <thead>
               <tr>
-                <th>{t("heart.perExercise")}</th>
+                <th />
                 <th>{t("heart.mean")}</th>
                 <th>{t("heart.peak")}</th>
                 <th>{t("heart.drop")}</th>
@@ -78,6 +79,7 @@ export function HeartCard(props: { heart: WorkoutHeart; workout: Workout }) {
               ))}
             </tbody>
           </table>
+          </details>
           <details>
             <summary>{t("heart.perSet")}</summary>
             <table className="timeline">
@@ -121,7 +123,7 @@ function Trend(props: { title: string; unit: string; help?: string; /** Of sessi
   return (
     <div>
       <Chart kind="line" span={props.unit === "bpm" ? 10 : undefined} title={props.title} unit={props.unit} points={rows.map((r) => ({ label: label(r.at), value: Math.round(r.value * 10) / 10 }))} />
-      {!props.mixed && moved !== null && <p>{t("heart.change", { change: `${moved > 0 ? "+" : ""}${kg(moved, locale)}` })}</p>}
+      {!props.mixed && moved !== null && <p>{t("heart.change", { change: `${moved > 0 ? "+" : moved < 0 ? "−" : ""}${kg(Math.abs(moved), locale)}` })}</p>}
       {props.help && <p className="muted">{props.help}</p>}
     </div>
   );
@@ -164,7 +166,6 @@ function Fitness(props: { fitness: CardioFitness }) {
       {several.map((g, i) => (
         <Chart key={i} kind="line" span={10} title={title(g)} unit="bpm" points={g.sessions.map((s) => ({ label: day(s.started_at), value: Math.round(s.same_effort_bpm) }))} />
       ))}
-      {several.length > 0 && <p className="muted">{t("fitness.charts")}</p>}
       {single.length > 0 && (
         <div>
           <p>{t("fitness.waiting")}</p>
@@ -200,7 +201,7 @@ function Fitness(props: { fitness: CardioFitness }) {
       )}
       <details>
         <summary>{t("fitness.how")}</summary>
-        <Lines text={t("fitness.howHelp")} />
+        <Lines text={several.length > 0 ? `${t("fitness.howHelp")}\n${t("fitness.charts")}` : t("fitness.howHelp")} />
       </details>
     </div>
   );
@@ -220,7 +221,10 @@ export function HeartPage() {
           <section>
             <h2>{t("heart.cardio")}</h2>
             {data.cardio_fitness && <Fitness fitness={data.cardio_fitness} />}
-            <Trend mixed title={t("heart.cardioAverage")} unit="bpm" rows={data.cardio.map((s) => ({ at: s.started_at, value: s.avg_bpm }))} />
+            <details open={!data.cardio_fitness?.groups.some((g) => g.sessions.length > 1)}>
+              <summary>{t("heart.cardioAll")}</summary>
+              <Trend mixed title={t("heart.cardioAverage")} unit="bpm" rows={data.cardio.map((s) => ({ at: s.started_at, value: s.avg_bpm }))} />
+            </details>
           </section>
         )}
         {data && data.workouts.length > 0 && (
