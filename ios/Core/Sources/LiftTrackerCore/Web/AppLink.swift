@@ -2,7 +2,7 @@
 import Foundation
 
 /// The kinds of `lifttracker://<kind>/<data>` link that open a page (docs/app-host.md).
-private let linkKinds = ["routine", "coach", "join"]
+private let linkKinds = ["routine", "coach", "gym", "join"]
 /// The public page: the phone opens its links in the app (docs/app-host.md).
 private let publicPage = "https://polentalabs.github.io/liftTracker/app/#/"
 

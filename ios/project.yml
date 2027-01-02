@@ -56,7 +56,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, it]
         LSRequiresIPhoneOS: true
-        # lifttracker://routine/…, /coach/… and /join/…, from the pages of a shared routine and of the invitations (docs/app-host.md).
+        # lifttracker://routine/…, /coach/…, /gym/… and /join/…, from the pages of a shared routine and of the invitations (docs/app-host.md).
         CFBundleURLTypes:
           - CFBundleURLName: $(LIFTTRACKER_ID)
             CFBundleURLSchemes: [lifttracker]

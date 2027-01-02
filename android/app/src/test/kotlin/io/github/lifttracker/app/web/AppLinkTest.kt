@@ -40,6 +40,21 @@ class AppLinkTest {
     }
 
     @Test
+    fun aGymOfAServerGivesThePagesPath() {
+        val data = "7KQ4-M2XD-aHR0cHM6Ly9saWZ0LmV4YW1wbGUub3Jn"
+        assertEquals("/gym/$data", linkPath("lifttracker://gym/$data"))
+        assertEquals("/gym/$data", linkPath("https://polentalabs.github.io/liftTracker/app/#/gym/$data"))
+    }
+
+    // Left to PairingLink, which asks before connecting the device.
+    @Test
+    fun aLinkToConnectADeviceIsNoPage() {
+        val data = "7KQ4-M2XD-aHR0cHM6Ly9saWZ0LmV4YW1wbGUub3Jn"
+        assertNull(linkPath("https://polentalabs.github.io/liftTracker/app/#/pair/$data"))
+        assertNull(linkPath("lifttracker://pair/$data"))
+    }
+
+    @Test
     fun anInvitationGivesThePagesPath() {
         val secret = "7KQ4M2XDaHR0cHM6Ly9_-w"
         assertEquals("/join/$secret", linkPath("lifttracker://join/$secret"))
@@ -66,7 +81,7 @@ class AppLinkTest {
                 "lifttracker://routine/abcdefgh\n",
                 "lifttracker://routine/abcd%20efgh",
                 "lifttracker://routine:80/abcdefgh",
-                "lifttracker://gym/abcdefgh",
+                "lifttracker://gym/abcdefg",
                 "lifttracker://join/",
                 "lifttracker://join/abcdefg",
                 "lifttracker://join/" + "a".repeat(60_001),

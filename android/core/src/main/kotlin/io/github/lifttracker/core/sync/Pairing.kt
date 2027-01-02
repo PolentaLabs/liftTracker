@@ -3,6 +3,7 @@ package io.github.lifttracker.core.sync
 
 import java.net.URI
 import java.net.URLDecoder
+import java.util.Base64
 
 /** The pairing code of docs/api.md, "Access": 8 Crockford base32 characters. */
 object PairingCode {
@@ -26,7 +27,7 @@ object PairingCode {
     fun display(code: String): String = code.chunked(GROUP).joinToString("-")
 }
 
-/** What a `lifttracker://pair` link asks for. */
+/** What a link that connects a device asks for. */
 data class PairingLink(
     val server: String,
     val code: String,
@@ -37,9 +38,25 @@ data class PairingLink(
     companion object {
         private const val MAX_LENGTH = 2048
 
-        /** `lifttracker://pair?server=<percent-encoded address>&code=<code>`; null for anything malformed. */
-        fun parse(text: String): PairingLink? {
-            val uri = text.takeIf { it.length <= MAX_LENGTH }?.let { runCatching { URI(it) }.getOrNull() }
+        /** The same question on the public page (docs/app-host.md, "Links that open the app"). */
+        private const val PUBLIC_PAGE = "https://polentalabs.github.io/liftTracker/app/#/pair/"
+
+        /** `XXXX-XXXX-<server in base64url without padding>`. */
+        private val PUBLIC_DATA = Regex("([A-Za-z0-9_]{4}-[A-Za-z0-9_]{4})-([A-Za-z0-9_-]+)")
+
+        /**
+         * `lifttracker://pair?server=<percent-encoded address>&code=<code>`, or `<code>-<server>` of the public page;
+         * null for anything malformed.
+         */
+        fun parse(text: String): PairingLink? =
+            when {
+                text.length > MAX_LENGTH -> null
+                text.startsWith(PUBLIC_PAGE) -> ofPublicPage(text.removePrefix(PUBLIC_PAGE))
+                else -> ofAppLink(text)
+            }
+
+        private fun ofAppLink(text: String): PairingLink? {
+            val uri = runCatching { URI(text) }.getOrNull()
             val isPair =
                 uri != null &&
                     uri.scheme.equals("lifttracker", ignoreCase = true) &&
@@ -47,8 +64,24 @@ data class PairingLink(
                     uri.rawPath.orEmpty() in setOf("", "/") &&
                     uri.rawFragment == null
             val query = if (isPair) parameters(uri.rawQuery.orEmpty()) else null
-            val server = query?.get("server")?.let(::serverOf)
-            val code = query?.get("code")?.let(PairingCode::normalize)
+            return of(query?.get("server"), query?.get("code"))
+        }
+
+        private fun ofPublicPage(data: String): PairingLink? {
+            val match = PUBLIC_DATA.matchEntire(data) ?: return null
+            val (code, encoded) = match.destructured
+            // Bytes that are not UTF-8 are refused, not replaced.
+            val address =
+                runCatching { Base64.getUrlDecoder().decode(encoded).decodeToString(throwOnInvalidSequence = true) }
+            return of(address.getOrNull(), code)
+        }
+
+        private fun of(
+            address: String?,
+            rawCode: String?,
+        ): PairingLink? {
+            val server = address?.let(::serverOf)
+            val code = rawCode?.let(PairingCode::normalize)
             return if (server != null && code != null) PairingLink(server, code) else null
         }
 

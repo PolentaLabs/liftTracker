@@ -5,6 +5,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.net.URLEncoder
+import java.util.Base64
+
+private fun base64(bytes: ByteArray) = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
 class PairingTest {
     @Test
@@ -55,6 +59,60 @@ class PairingTest {
     }
 
     @Test
+    fun aLinkOfThePublicPageGivesTheSame() {
+        val addresses =
+            listOf("http://192.168.1.10:8000/", "https://home.example/lift+tracker", "https://casa.example/città/~sam")
+        addresses.forEach {
+            val encoded = URLEncoder.encode(it, "UTF-8")
+            assertEquals(
+                PairingLink.parse("lifttracker://pair?server=$encoded&code=abcd-2345"),
+                PairingLink.parse("${PAGE}abcd-2345-${base64(it.toByteArray())}"),
+                it,
+            )
+        }
+        assertEquals(
+            PairingLink("http://192.168.1.10:8000", "ABCD2345"),
+            PairingLink.parse("${PAGE}abcd-2345-${base64("http://192.168.1.10:8000/".toByteArray())}"),
+        )
+    }
+
+    @Test
+    fun malformedLinksOfThePublicPageGiveNothing() {
+        val server = base64("http://home.local".toByteArray())
+        val good = "${PAGE}ABCD-2345-$server"
+        assertEquals(PairingLink("http://home.local", "ABCD2345"), PairingLink.parse(good))
+        val badServers =
+            listOf("ftp://home.local", "home.local", "http://home.local@other.example", "http://home.local#x")
+                .map { base64(it.toByteArray()) }
+        val refused =
+            badServers.map { "${PAGE}ABCD-2345-$it" } +
+                listOf(
+                    PAGE,
+                    "${PAGE}ABCD-2345",
+                    "${PAGE}ABCD-2345-",
+                    "${PAGE}ABCD2345-$server",
+                    "${PAGE}ABC-D2345-$server",
+                    "${PAGE}ABCD-234U-$server",
+                    "${PAGE}ABCD_2345-$server",
+                    "${PAGE}ABCD-2345-a",
+                    "${PAGE}ABCD-2345-$server=",
+                    "${PAGE}ABCD-2345-ab+/",
+                    "${PAGE}ABCD-2345-${base64(byteArrayOf(-1, -2, -3))}",
+                    "${PAGE}ABCD-2345-" + base64("http://home.local/".toByteArray() + byteArrayOf(-61)),
+                    "${PAGE}ABCD-2345-" + base64(("http://home.local/" + "a".repeat(2_000)).toByteArray()),
+                    "$good/",
+                    "$good?x=1",
+                    "$good#x",
+                    "$good\n",
+                    good.replace("https://", "http://"),
+                    good.replace("polentalabs.github.io", "example.org"),
+                    good.replace("polentalabs.github.io", "polentalabs.github.io.example.org"),
+                    good.replace("#/pair/", "#/join/"),
+                )
+        refused.forEach { assertNull(PairingLink.parse(it), it) }
+    }
+
+    @Test
     fun theCodeFieldTakesACodeOrAToken() {
         assertEquals(Credential.Token("lt_abc"), Credential.read(" lt_abc "))
         assertEquals(Credential.Code("ABCD2345"), Credential.read("abcd-2345"))
@@ -93,5 +151,9 @@ class PairingTest {
         assertEquals("Android", PairingClaim.label("  "))
         assertEquals(60, PairingClaim.label("x".repeat(80)).length)
         assertEquals("""{"code":"ABCD2345","label":"Phone"}""", PairingClaim.requestBody("ABCD2345", "Phone"))
+    }
+
+    private companion object {
+        const val PAGE = "https://polentalabs.github.io/liftTracker/app/#/pair/"
     }
 }

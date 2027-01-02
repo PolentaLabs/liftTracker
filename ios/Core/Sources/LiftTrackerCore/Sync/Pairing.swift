@@ -23,18 +23,38 @@ public struct PairingLink: Equatable, Sendable, CustomStringConvertible, CustomD
     public let server: String
     public let code: String
 
-    /// `lifttracker://pair?server=<percent-encoded address>&code=<code>`; nil for anything malformed.
+    /// `lifttracker://pair?server=<percent-encoded address>&code=<code>`, or the same at the public page
+    /// (docs/app-host.md, "Links that open the app"); nil for anything malformed.
     public init?(_ link: String) {
         let maxLength = 2048
         guard link.utf8.count <= maxLength,
-              let start = link.prefixMatch(of: #/lifttracker://pair/?\?/#.ignoresCase()),
-              let values = Self.parameters(link[start.range.upperBound...]),
+              let asked = Self.asked(link) ?? Self.askedByPublicPage(link),
               // An address with a name before `@` could pass for another host: `normalize` refuses it.
-              let server = values["server"].flatMap(ServerUrl.normalize),
-              let code = values["code"].flatMap(PairingCode.normalize)
+              let server = ServerUrl.normalize(asked.server),
+              let code = PairingCode.normalize(asked.code)
         else { return nil }
         self.server = server
         self.code = code
+    }
+
+    private static func asked(_ link: String) -> (server: String, code: String)? {
+        guard let start = link.prefixMatch(of: #/lifttracker://pair/?\?/#.ignoresCase()),
+              let values = parameters(link[start.range.upperBound...]),
+              let server = values["server"], let code = values["code"]
+        else { return nil }
+        return (server, code)
+    }
+
+    /// `#/pair/<XXXX-XXXX>-<address in base64url without padding>`.
+    private static func askedByPublicPage(_ link: String) -> (server: String, code: String)? {
+        let page = "https://polentalabs.github.io/liftTracker/app/#/pair/"
+        guard link.hasPrefix(page),
+              let parts = link.dropFirst(page.count).wholeMatch(of: #/([A-Za-z0-9_]{4}-[A-Za-z0-9_]{4})-([A-Za-z0-9_\-]+)/#)
+        else { return nil }
+        let text = parts.2.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let padding = String(repeating: "=", count: (4 - text.count % 4) % 4)
+        guard let bytes = Data(base64Encoded: text + padding), let server = String(bytes: bytes, encoding: .utf8) else { return nil }
+        return (server, String(parts.1))
     }
 
     /// The decoded parameters; nil when one is repeated or badly encoded, or when something follows them.

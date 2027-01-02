@@ -168,3 +168,4 @@ server reachable.
 | 0.13 | Links `lifttracker://join/…`; the first page starts from the invitation |
 | 0.14 | Next exercise, list of the workout and rest with the values to do on the watch |
 | 0.15 | The icon of a new exercise, large for a moment, on the watch |
+| 0.16 | The links of the public page open the app; links `lifttracker://gym/…` |

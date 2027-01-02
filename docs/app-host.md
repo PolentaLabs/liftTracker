@@ -106,12 +106,15 @@ before it is added. The public page offers it with "Open in the liftTracker app"
 phone opens the app at once when the host names it in `/.well-known/apple-app-site-association` (iPhone) and `/.well-known/assetlinks.json`
 (Android). Both files are in the repository of the root of that host, outside this one. Any other address of the public page only opens the app
 on Android, and the browser on an iPhone. Inside some chat apps the page may still open: its button stays.
-The apps read `#/coach/…` and `#/join/…` of that address in the same way, ready for links that do not exist yet.
+The apps read these of that address in the same way, ready for links that nothing makes yet: `#/coach/<code>-<server>`, `#/join/<data>`,
+`#/gym/<code>-<server>` and `#/pair/<code>-<server>`, the same question as `lifttracker://pair?server=…&code=…` (`api.md`, "Access"). In all of them
+`<code>` is written as `XXXX-XXXX` and `<server>` is the address of the server in base64url without padding.
 `lifttracker://coach/<code>-<server>` opens `#/coach/<code>-<server>`: the invitation of a coach (`api.md`, "Groups"), to read before accepting.
+`lifttracker://gym/<code>-<server>` opens `#/gym/<code>-<server>`: the copy of a gym of that server.
 `lifttracker://join/<data>` opens `#/join/<data>`: the gym of an invitation (`api.md`, "Invitations"), for who already keeps their workouts in the app.
 
 - Anyone can make such a link, so the app checks the form and nothing else happens by itself: the kind is one of the list,
-  `routine`, `coach` and `join`, and `data` has 8 to 60000 characters among `A-Z a-z 0-9 _ -`. Anything else is ignored. The page reads the
+  `routine`, `coach`, `gym` and `join`, and `data` has 8 to 60000 characters among `A-Z a-z 0-9 _ -`. Anything else is ignored. The page reads the
   data again with care, and saves nothing until the person says so.
 - It opens in the page the app shows, a server's or the one inside the app: a routine is the same everywhere. It takes the
   place of the app's own screens, and of the page being shown only as a tap on a link would: the page is not loaded again and a workout goes on.
@@ -230,3 +233,4 @@ Tapping the notification brings the app back to the workout.
 | 0.25 | `watchRoutines`; the app also connects to the watch while it is on the screen without a workout |
 | 0.26 | `started_ms` in `treadmillRecording`; the app adds the distance covered to the snapshot for the watch |
 | 0.27 | Links `lifttracker://join/<data>` |
+| 0.28 | The links of the public page open the app; links `lifttracker://gym/…` |
