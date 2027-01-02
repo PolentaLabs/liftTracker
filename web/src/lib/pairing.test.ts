@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { appLink, coachAddress, coachLink, deviceLabel, garminLine, invitationOf, isToken, onlyHere, pairAddress, platformOf } from "./pairing";
+import { appLink, coachAddress, coachLink, deviceLabel, garminLine, gymAddress, invitationOf, isToken, onlyHere, pairAddress, platformOf, PUBLIC_APP, serverPage } from "./pairing";
 
 const PIXEL = "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
@@ -9,9 +9,22 @@ const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.1
 const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36 Edg/143.0";
 
 test("addresses keep the code after the #", () => {
-  expect(pairAddress("http://192.168.1.5:8000", "ABCD-EFGH")).toBe("http://192.168.1.5:8000/#/pair/ABCD-EFGH");
+  // The apps have this very link in their tests (docs/app-host.md, "Links that open the app").
+  expect(pairAddress("http://192.168.1.10:8000", "ABCD-2345")).toBe(`${PUBLIC_APP}#/pair/ABCD-2345-aHR0cDovLzE5Mi4xNjguMS4xMDo4MDAw`);
+  expect(pairAddress("http://localhost:8000", "ABCD-EFGH")).toBe("http://localhost:8000/#/pair/ABCD-EFGH");
   expect(appLink("android", "http://192.168.1.5:8000", "ABCD-EFGH")).toMatch(/^intent:\/\/pair\?server=http%3A%2F%2F192\.168\.1\.5%3A8000&code=ABCD-EFGH#Intent;scheme=lifttracker;.*;end$/);
   expect(appLink("ios", "https://lift.example.org:8443", "ABCD-EFGH")).toBe("lifttracker://pair?server=https%3A%2F%2Flift.example.org%3A8443&code=ABCD-EFGH");
+});
+
+test("the public page goes on to the server of the link, and nowhere else", () => {
+  const server = "https://lift.example.org:8443";
+  const hash = (address: string) => new URL(address).hash;
+  expect(serverPage(hash(pairAddress(server, "ABCD-EFGH")))).toBe(`${server}/#/pair/ABCD-EFGH`);
+  expect(serverPage(hash(gymAddress(server, "ABCD-EFGH")))).toBe(`${server}/#/gym/ABCD-EFGH`);
+  expect(serverPage(hash(coachAddress(server, "ABCD-EFGH")))).toBe(`${server}/#/coach/ABCD-EFGH`);
+  const packed = (text: string) => btoa(text).replace(/=/g, "");
+  expect(serverPage(`#/pair/ABCD-EFGH-${packed("https://a.example/x?y#z")}`)).toBe("https://a.example/#/pair/ABCD-EFGH");
+  for (const odd of ["", "#/", "#/pair/ABCD-EFGH", "#/more/devices", `#/workout/ABCD-EFGH-${packed(server)}`, `#/pair/ABCD-EFGH-${packed("javascript:alert(1)")}`, `#/pair/x-${packed(server)}`, `#/pair/ABCD-EFGH-${packed(server)}/x`]) expect(serverPage(odd)).toBeNull();
 });
 
 test("devices are told apart and named", () => {
@@ -45,6 +58,8 @@ test("an invitation to be coached is read from the code, the link and what the a
   const code = "7KQ4-M2XD";
   expect(invitationOf(` ${code} `)).toEqual({ code, server: null });
   expect(invitationOf(`I would like to be your coach\n${coachAddress(server, code)}`)).toEqual({ code, server });
+  expect(invitationOf(gymAddress(server, code))).toEqual({ code, server });
+  expect(invitationOf(`${server}/#/coach/${code}`)).toEqual({ code, server });
   const link = coachLink("ios", server, code);
   expect(link).toMatch(/^lifttracker:\/\/coach\/7KQ4-M2XD-[\w-]+$/);
   expect(invitationOf(link.replace("lifttracker://coach/", ""))).toEqual({ code, server });

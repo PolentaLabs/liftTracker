@@ -38,6 +38,8 @@ They are used only to show your training to you, to record it, and to hold your 
 - **Your friends' assistants.** Who you share your workouts with can have an assistant read the exercises and sets you did, without notes or heart rate, to prepare a routine for you or to compare your training with your friend's.
 - **A routine you share.** A friend receives it on the server where they are. A link or QR code holds the whole routine, with the name you use in the app: who has it can read
   it, and it cannot be taken back. The page that opens it is on GitHub, which does not receive the routine.
+- **Links to your server.** The links and QR codes that connect a device, invite someone to be coached or give a gym go through the same page on GitHub, so that the phone can open
+  the app. GitHub sees the network address of who opens them, not the code nor the address of your server.
 - **An invitation.** With one you get a profile on the server of whoever invites. Whoever runs it sees your name and when you accepted, and keeps your data, as on any server. Others see your workouts only if you show them.
 - **An assistant of your own** that you connect to your server reads what you allow it to read.
 - **Your own AI, by copy and paste (only in the app without a server).** The app prepares a text with your request, your equipment, your routines and the exercises you have done; body weight, pain, energy and notes only if you
