@@ -215,26 +215,15 @@ export function WorkoutComments(props: { id: string }) {
   );
 }
 
-/** How it went, in the summary and for the coach: only what the person answered. */
+/** How it went, in the summary and for the coach: only what the person answered. The reps left stand with each exercise. */
 export function FeedbackShown(props: { workout: Workout }) {
   const t = useT();
-  const { exercises } = useStore();
-  const naming = useNameLocale();
   const f = props.workout.feedback;
   const felt = [
     f?.energy != null && `${t("feedback.energy")} ${f.energy}/5`,
     f?.pain != null && (f.pain === 0 ? t("feedback.noPain") : `${t("feedback.pain")} ${f.pain}/10${f.pain_where ? ` (${f.pain_where})` : ""}`),
   ].filter(Boolean);
-  const left = props.workout.exercises.flatMap((e) => {
-    const rir = lastWorkingSet(e)?.rir;
-    return rir == null ? [] : `${loggedName(e.exercise, exercises, naming)} ${rir}${rir >= RIR.at(-1)! ? "+" : ""}`;
-  });
-  return (
-    <>
-      {felt.length > 0 && <p className="muted">{felt.join(" · ")}</p>}
-      {left.length > 0 && <p className="muted">{`${t("feedback.rirShort")}: ${left.join(" · ")}`}</p>}
-    </>
-  );
+  return felt.length > 0 ? <p className="muted">{felt.join(" · ")}</p> : null;
 }
 
 /** One question answered with a tap; tapping the chosen answer again takes it back. */

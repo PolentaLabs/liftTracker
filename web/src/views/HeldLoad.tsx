@@ -48,6 +48,7 @@ export function HeldLoad(props: { id: string; children: ReactNode }) {
   const range = (reps: number | null) => (reps === null ? t("held.body") : t("held.range", { n: reps }));
   const value = (h: Held) => (h.load_kg === null ? repsUnit(h.reps, t) : u.load(h.load_kg));
   const short = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(dates(locale), { day: "numeric", month: "short", year: "2-digit" });
+  const compared = rows.some((r) => r.line.before);
   return (
     <>
       <h2>{t(lift?.lines.length ? "held.title" : "held.titleBody", { sets: data.sets })}
@@ -56,7 +57,7 @@ export function HeldLoad(props: { id: string; children: ReactNode }) {
         <thead>
           <tr>
             <th />
-            <th>{t("held.before")}</th>
+            {compared && <th>{t("held.before")}</th>}
             <th>{t("held.best")}</th>
           </tr>
         </thead>
@@ -67,7 +68,7 @@ export function HeldLoad(props: { id: string; children: ReactNode }) {
                 {range(reps)}
                 {line.unchanged && <small className="muted">{t("held.unchanged", { weeks: Math.floor(line.days_since_best / 7) })}</small>}
               </td>
-              <td className="right muted">{line.before ? value(line.before) : ""}</td>
+              {compared && <td className="right muted">{line.before ? value(line.before) : ""}</td>}
               <td className="right">
                 <b>{value(line.best)}</b>
               </td>

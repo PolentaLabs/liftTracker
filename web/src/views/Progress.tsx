@@ -7,7 +7,7 @@ import { request } from "../lib/api";
 import { dayKey } from "../lib/calendar";
 import { isCardioExercise } from "../lib/cardio";
 import { scale } from "../lib/chart";
-import { dates, day, kg, minutes } from "../lib/format";
+import { capital, dates, day, kg, minutes } from "../lib/format";
 import type { MessageKey } from "../lib/messages";
 import { agoOf, earlier, type Period, setsPerWeek, SPANS, totals, type WeekTotals } from "../lib/period";
 import { finished, monday } from "../lib/plan";
@@ -111,12 +111,13 @@ export function Chart(props: { kind: "line" | "bars"; points: { label: string; v
         {props.whole && picked === null ? (
           <small className="muted">{props.unit}</small>
         ) : (
-          <span>
+          <span className="value">
             <b>
               {kg(chosen.value, locale)}
               {props.unit === "%" ? "%" : ` ${props.unit}`}
-            </b>{" "}
-            <small className="muted">{chosen.label}</small>
+            </b>
+            {/* What is still growing has its name under its bar. */}
+            {!(props.open && picked === null) && <small className="muted"> {chosen.label}</small>}
           </span>
         )}
       </figcaption>
@@ -167,7 +168,7 @@ export function Chart(props: { kind: "line" | "bars"; points: { label: string; v
 }
 
 export function recordText(t: ReturnType<typeof useT>, u: Units, r: RecordEvent): string {
-  const written = (value: number) => (r.kind === "reps_at_load" ? String(value) : r.kind.endsWith("_volume") ? u.total(value) : r.kind === "e1rm" ? u.weight(value) : u.load(value));
+  const written = (value: number) => (r.kind === "reps_at_load" ? String(value) : r.kind.endsWith("_volume") ? u.total(value) : r.kind === "e1rm" ? u.weight(Math.round(value * 10) / 10) : u.load(value));
   return t(`record.${r.kind}` as MessageKey, { value: written(r.value), load: u.load(r.load_kg ?? 0), reps: r.reps ?? "", previous: written(r.previous ?? 0) });
 }
 
@@ -232,6 +233,13 @@ export function ExerciseProgress(props: { id: string }) {
                       </tr>
                     ) : null;
                   })}
+                </tbody>
+              </table>
+              {Object.keys(data.records.reps_at_load ?? {}).length > 0 && (
+              <details>
+              <summary>{t("progress.repsAtLoad")}</summary>
+              <table className="timeline">
+                <tbody>
                   {Object.entries(data.records.reps_at_load ?? {})
                     .sort((a, b) => Number(b[0]) - Number(a[0]))
                     .slice(0, 8)
@@ -244,6 +252,8 @@ export function ExerciseProgress(props: { id: string }) {
                     ))}
                 </tbody>
               </table>
+              </details>
+              )}
             </section>
           )}
         </div>
@@ -274,32 +284,24 @@ export function ExerciseProgress(props: { id: string }) {
             </section>
             <section className="sessions">
               <h2>{t("progress.sessions")}</h2>
-              <table className="timeline">
-                {data.sessions.some((x) => x.e1rm_kg !== null) && (
-                  <thead>
-                    <tr>
-                      <th />
-                      <th />
-                      <th>{t("progress.e1rm")}</th>
-                    </tr>
-                  </thead>
-                )}
-                <tbody>
-                  {[...data.sessions].reverse().map((x) => (
-                    <tr key={x.workout_id}>
-                      <td>
-                        <a className="cell" href={`#/history/${x.workout_id}`}>
-                          {day(x.started_at, locale)}
-                        </a>
-                      </td>
-                      <td className="right">
-                        {isCardioExercise(exercise) ? timedText(x, u) : `${setsText(t, x.sets)}${x.max_load_kg !== null ? ` · ${u.load(x.max_load_kg)}` : x.reps ? ` · ${repsUnit(x.reps, t)}` : ""}`}
-                      </td>
-                      <td className="right muted">{x.e1rm_kg !== null ? u.number(u.shownWeight(x.e1rm_kg)) : ""}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="rows">
+                {[...data.sessions].reverse().map((x) => (
+                  <button key={x.workout_id} className="row" onClick={() => navigate(`/history/${x.workout_id}`)}>
+                    <span className="grow">
+                      <b>{capital(day(x.started_at, locale))}</b>
+                      <small>
+                        {[
+                          isCardioExercise(exercise) ? timedText(x, u) : `${setsText(t, x.sets)}${x.max_load_kg !== null ? ` · ${u.load(x.max_load_kg)}` : x.reps ? ` · ${repsUnit(x.reps, t)}` : ""}`,
+                          x.e1rm_kg !== null && t("history.e1rm", { load: u.weight(x.e1rm_kg) }),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </span>
+                    <Icon name="next" size={20} />
+                  </button>
+                ))}
+              </div>
             </section>
           </div>
         )}
@@ -312,7 +314,7 @@ const heaviest = (sets: WorkoutSet[]): WorkoutSet | null =>
   sets.filter((s) => s.completed && s.load_kg).sort((a, b) => b.load_kg! - a.load_kg!)[0] ?? null;
 
 /** The exercises done most in the last twelve weeks, each with the heaviest load of its last session: the weights, or cardio. */
-function ExerciseList(props: { cardio?: boolean }) {
+function ExerciseList(props: { cardio?: boolean; except?: Set<string> }) {
   const state = useStore();
   const t = useT();
   const u = useUnits();
@@ -328,12 +330,12 @@ function ExerciseList(props: { cardio?: boolean }) {
     }
   }
   const all = [...found.values()].sort((a, b) => b.times - a.times);
-  const items = all.filter((x) => isCardioExercise(state.exercises.get(x.ref.id)) === Boolean(props.cardio));
+  const items = all.filter((x) => isCardioExercise(state.exercises.get(x.ref.id)) === Boolean(props.cardio) && !props.except?.has(x.ref.id));
   if (items.length === 0) return null;
   return (
     <>
-      <h3>{t(props.cardio ? "cardio.title" : "progress.exercises")}</h3>
-      <div className="rows many">
+      <h3>{t(props.cardio ? "cardio.title" : props.except?.size ? "progress.otherExercises" : "progress.exercises")}</h3>
+      <div className={props.cardio ? "rows many" : "rows pairs"}>
         {items
           .slice(0, 20)
           .map((x) => (
@@ -453,8 +455,7 @@ export function Progress() {
           </section>
           <section className={shown("strength")}>
             <h2 className="wide-only">{t("progress.strength")}</h2>
-            <Strength />
-            <ExerciseList />
+            <Strength rest={(compared) => <ExerciseList except={compared} />} />
           </section>
         </>
       )}

@@ -139,8 +139,8 @@ person, "assistant" the AI.
 Without a server, "Create routines with your own AI" (`shared-routine.md`) is a side function: one line at the end of Routines, the same with and
 without routines, and a result of the search of the settings, where people look for "AI". It has no button on the home page and no line in the settings.
 
-The heart and health pages open from the first part of Progress, right under the last four weeks. The list of the
-exercises stands under Strength, what is done as cardio under Effort.
+The heart and health pages open from the first part of Progress, right under the last four weeks. The exercises
+stand under Strength, each once: first those compared with before, then "Other exercises" ("Altri esercizi"). What is done as cardio stands under Effort.
 
 The page of a barbell lift with a strength level (`stats.md`) shows it above the records: the name large, what it means in
 people ("Stronger than 3 in 4 lifters of your sex and weight"), a bar of five parts with the kg where each begins, and in small who the
@@ -233,14 +233,15 @@ One rule for every page (`web/src/lib/keyboard.ts` and the block "Keyboard" of `
   shares, because that is chosen there, and without a group, because an invitation to be coached needs none. Nobody else sees it, nor does the app without a server. The device remembers it, so that it is in its place from the start and without a network.
 - From top to bottom: a coach who asks, one's own coach, people one coaches, friends, friends on the other server, sharing, then "Coach" with two buttons, always there: "Coach someone"
   ("Allena una persona") and "I have a coach's code" ("Ho il codice di un coach").
-- One's own coach is a row. It opens a page with what they see and do, in the same words as before accepting, and the button that ends it.
+- One's own coach is a row, with the muscles of their last workout when they are also a friend. It opens a page with what they see and do, in the same words as before accepting, and the button that ends it.
 - An invitation is one page: the QR code, the code to type, the button that sends the link, until when it lasts and for which server. It turns by itself into "… has accepted you".
   The coach ends the coaching of someone who accepted an invitation with a small button under that person's routines.
 - A link opened where nobody is signed in offers the app first, then the code to type and the browser. It does not say who the coach is.
 - A person is a row like a workout: the muscles of the last one, the name, then when and what ("Today · Push"). Who trained last comes first.
   A friend opens on the history, a person one coaches on the routines.
-- In a group and not sharing yet, the button that shares is the main one. With more groups, or once it is on, it is a box to tick.
-- Under what friends see stand three boxes: heart rate and routine notes on at first, session notes off, because they are more private. They are there before the button that shares, and under the box once it is on.
+- In a group and not sharing yet, the button that shares is the main one. With more groups, or once it is on, sharing is one row that says whether it is on
+  and opens a page of its own, with a box to tick for each group: it is chosen once, and the people come first.
+- Under what friends see stand three boxes: heart rate and routine notes on at first, session notes off, because they are more private. They are there before the button that shares, and on the page of sharing once it is on.
   Nobody is asked anything of this when they first open the app.
 - Who is in a group and has finished no workout yet finds a line on the home page that leads to "People", without names. It goes once opened. At most one such line shows: the one about the gym comes first.
   With no routine yet it stands under the buttons, because neither is needed to begin.
@@ -251,6 +252,8 @@ One rule for every page (`web/src/lib/keyboard.ts` and the block "Keyboard" of `
 - While the pages show a friend or a person one coaches, a bar in the button colour stays at the top with their name
   and the way back, which leads to **People**. There is no **Train** tab: nobody trains for someone else.
 - What the level does not allow is not shown at all, rather than shown and refused.
+- The pages are the same ones, so their words must be true of anybody: "the order they were done", not "you did them".
+- A button that ends something with a person has their name: "Stop coaching Sara" ("Smetti di allenare Sara").
 - Whoever is asked to accept a coach reads what the coach will see before the button.
 
 ## The assistant in the app
@@ -421,7 +424,10 @@ One rule for every page (`web/src/lib/keyboard.ts` and the block "Keyboard" of `
 - "Per hand" can be chosen only for what has two loads, such as dumbbells: not for a bar, a machine, a cable or a band.
 - The page of a finished workout shows the result first (muscles, duration, sets, volume, records), then
   asks how it went. Pain is first a yes or no, and the scale from 1 to 10 comes only after yes: beside energy, where low is bad, a scale
-  where low is good is misread. The answers given (energy, pain, reps left) stand there once the questions are closed.
+  where low is good is misread. The answers on energy and pain stand there once the questions are closed, the reps left
+  beside each exercise. What a coach wrote comes before the questions.
+- On a phone the order is: result, weights for next time, coach, questions, exercises, heart rate, times. The figure is smaller than elsewhere, so that the result is seen without
+  scrolling. Heart rate by exercise and set by set, and "Time between sets" ("Tempo tra le serie"), are closed until opened. From 900 the exercises have the right column.
 - Before those questions, "Weights for next time" ("Pesi per la prossima volta"): one line per exercise that is ready for more, old and new
   load and why, a tick to leave one out when there are more, and one button that changes the routine. Afterwards the same panel says so and
   can put the previous weights back. The page of the routine has the same panel until the next workout, with an ordinary button: there the main one starts the workout. With nothing to offer it is not there.
@@ -624,7 +630,8 @@ A new or changed text is read by reviewers who did not write it, one for the tec
   In both calendars the four shades split the person's own days into equal groups, and a dot marks the days with another activity read
   from the phone, such as snow or a hike. Pointing at a day reads it. On a phone the year scrolls sideways and starts from today.
   With more than a year of training, arrows turn it a year at a time.
-- The page of an exercise shows on a phone its charts first, then strength level, records and sessions. How it is done opens from its
+- The page of an exercise shows on a phone its charts first, then strength level, records and sessions. A session is a row that opens its workout, and the
+  most reps at each load are closed until opened. How it is done opens from its
   picture, as in the workout; an exercise never done shows it open.
 - Strength then and now names the two sets compared before the percentage. The figure shows how much
   stronger each muscle is, never weaker: a loss is read in the list, in grey.

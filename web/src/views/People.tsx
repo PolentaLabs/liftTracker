@@ -84,9 +84,8 @@ function People() {
 
   return (
     <>
-      <h2 {...at("addPerson")}>{t("people.title")}</h2>
       {error && <p className="error" role="alert">{t(error)}</p>}
-      <p className="muted">{t("people.help")}</p>
+      <p className="muted" {...at("addPerson")}>{t("people.help")}</p>
       <div className="rows">
         {people.map((p) => (
           <div key={p.id}>

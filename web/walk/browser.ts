@@ -74,7 +74,7 @@ export function pages(): string[] {
     routine, `${routine}/edit`, `${routine}/share`, `${routine}/qr`, "/routine", "/ready", "/ready/machines",
     `/history/${first("workout")}`, `/history/${first("workout")}/routine`, `/cardio/${cardio}`,
     `/exercise/${exercise}`, "/progress/health", "/progress/heart",
-    "/assistant", "/people/invite", "/people/code", "/people/copy",
+    "/assistant", "/people/invite", "/people/code", "/people/copy", "/people/sharing",
     "/more", "/more/training", `/more/gym/${first("gym")}`, "/more/gym-code", "/more/coach", "/more/about", "/more/look", "/more/name", "/more/pictures",
     "/more/data", "/more/import", "/more/feedback", "/more/assistant", "/more/devices", "/more/people", "/more/people/invite", "/more/people/invite/demo", "/join/demodemodemodemodemo01",
     "/workout",

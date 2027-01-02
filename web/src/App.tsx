@@ -40,7 +40,7 @@ import { Routines } from "./views/Routines";
 import { Devices } from "./views/Devices";
 import { Begin, Pair, Setup, Unreadable, Welcome } from "./views/Setup";
 import { RestBar } from "./views/Rest";
-import { Together } from "./views/Together";
+import { SharingPage, Together } from "./views/Together";
 import { WorkoutLive } from "./views/WorkoutLive";
 
 const TABS = [
@@ -134,6 +134,7 @@ export function App() {
     else if (id === "copy") view = <Copy />;
     else if (id === "invite") view = <InvitePage />;
     else if (id === "code") view = <TakeInvite />;
+    else if (id === "sharing") view = <SharingPage />;
     else if (id === "coach" && route[2]) view = <MyCoach id={route[2]} />;
     else view = <Together />;
   }

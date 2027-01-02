@@ -83,9 +83,9 @@ main { padding: 6px var(--gutter) calc(96px + env(safe-area-inset-bottom)); max-
 main.workout { padding: 0 0 calc(170px + env(safe-area-inset-bottom)); gap: 0; }
 main.setup { padding-top: 15vh; }
 h1 { font: 700 1.9rem/1.1 var(--display); margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-h2 { font-size: 1.06rem; font-weight: 700; margin: 12px 0 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+h2 { font-size: 1.06rem; font-weight: 700; margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
 h3 { font-size: 1.06rem; font-weight: 700; margin: 0; }
-h2 small { font-weight: 400; color: var(--muted); }
+h2 small { font-weight: 400; color: var(--muted); white-space: nowrap; }
 p { margin: 0; }
 a { color: inherit; }
 main p > a { display: inline-block; padding: 11px 0; }
@@ -165,6 +165,10 @@ h1.long { white-space: normal; display: -webkit-box; -webkit-box-orient: vertica
   .cols.trend-first > * { display: contents; }
   .trend-first .records, .trend-first .strength-level { order: 1; }
   .trend-first .sessions { order: 2; }
+  /* A finished workout: what was done comes before heart rate and times, and the figure leaves room for the result. */
+  .cols.result-first > * { display: contents; }
+  .result-first .after { order: 1; }
+  .brief .bodies .figure { width: 24%; }
 }
 
 /* Rows with a picture */
@@ -331,7 +335,6 @@ table.timeline td { padding: 8px 4px; border-top: 1px solid var(--line); vertica
 table.timeline th { padding: 5px 4px; text-align: right; font-weight: 400; font-size: 0.82rem; color: var(--muted); vertical-align: bottom; }
 table.timeline th:first-child { text-align: left; }
 table.timeline tbody:first-child tr:first-child td { border-top: 0; }
-table.timeline a.cell { display: block; margin: -9px 0; padding: 9px 0 14px; line-height: 1.4; text-underline-offset: 3px; }
 .lines { display: grid; gap: 8px; }
 details > summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 details > summary::before { content: "+"; width: 1.4em; font-weight: 700; }
@@ -674,7 +677,8 @@ button.destroy { background: var(--danger); color: var(--bg); }
 
 /* Charts: one series in the accent colour, recessive grid and axis. */
 .chart { margin: 0 0 12px; }
-.chart figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.chart figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 6px; }
+.chart .value { white-space: nowrap; }
 .chart figcaption > span:first-child { font-size: 1.06rem; font-weight: 700; color: var(--text); }
 .chart svg { overflow: visible; display: block; width: 100%; height: auto; touch-action: pan-y; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
@@ -708,6 +712,10 @@ button.destroy { background: var(--danger); color: var(--bg); }
 .heat-2 { fill: var(--heat-2); background: var(--heat-2); }
 .heat-3 { fill: var(--heat-3); background: var(--heat-3); }
 .heat-4 { fill: var(--heat-4); background: var(--heat-4); }
+/* The line on the time before is level in a row, whatever the words above it take. */
+.facts.compared > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
+.facts.compared { row-gap: 0; }
+.facts.compared small { margin-bottom: 12px; }
 .facts small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* Strength then and now: one row per exercise, the bar as long as its change. */
@@ -719,11 +727,12 @@ button.destroy { background: var(--danger); color: var(--bg); }
 .level small { display: block; margin: 4px 0 0 -1.5px; transform: translateX(-50%); width: max-content; color: var(--muted); font-variant-numeric: tabular-nums; }
 .result { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; }
 .result b { font: 700 2.8rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
-.gain { flex: none; width: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-variant-numeric: tabular-nums; }
+.gain { flex: none; width: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-variant-numeric: tabular-nums; }
 .gain i { display: block; height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; }
 .gain.down i, .gain.reps i { background: color-mix(in srgb, var(--text) 48%, var(--bg)); }
 .waiting { opacity: 0.45; }
-.muscles .share { width: 34%; vertical-align: middle; }
+table.muscles td { vertical-align: middle; }
+.muscles .share { width: 28%; }
 .muscles .share i { display: block; height: 6px; border-radius: 3px; background: var(--accent); }
 .banners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 button.trend { margin: 12px 0 0; }
@@ -763,6 +772,8 @@ button.trend { margin: 12px 0 0; }
   main.setup { max-width: 480px; }
   main.narrow > * { max-width: 640px; width: 100%; }
   main.narrow > button.link { width: auto; }
+  main > .big.danger { max-width: 640px; }
+  main > .result-first ~ .big { max-width: calc(50% - 20px); }
   main.narrow > .stays { max-width: calc(640px + 2 * var(--gutter)); width: auto; }
   main.narrow > .rows { max-width: 664px; width: auto; }
   /* The buttons of a narrow page end where the page does. */
@@ -779,7 +790,7 @@ button.trend { margin: 12px 0 0; }
   .year .scroll { margin: 0; padding: 2px; }
   .year .scroll svg { min-width: 0; }
   .rows.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-  .strength .bodies .figure { max-width: 150px; }
+  :is(.strength, .brief) .bodies .figure { max-width: 150px; }
   .bar { padding-right: 16px; }
   .bar .actions button:not(.ghost, .text):last-child { margin-right: 12px; }
   .banners { gap: 12px 40px; }

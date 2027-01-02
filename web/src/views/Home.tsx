@@ -48,7 +48,7 @@ export function begin(routine: Routine | undefined, name: string): void {
 export function useWhen(): (w: Workout | undefined) => string {
   const t = useT();
   const locale = useLocale();
-  return (w) => (w ? t("home.last", { day: pastDay(w.started_at, locale) }) : t("home.never"));
+  return (w) => (w ? t("home.last", { day: pastDay(w.started_at, locale).replaceAll(" ", "\u00a0") }) : t("home.never"));
 }
 
 /** The days of this week, each with what was done on it. */
