@@ -8,15 +8,15 @@ private const val MAX_DATA_CHARS = 60_000
 private val DATA = Regex("[A-Za-z0-9_-]+")
 private const val MAX_SHARE_BYTES = 64 * 1024
 
-/** The public page of a shared routine: the phone opens its links in the app (docs/app-host.md). */
-private const val PUBLIC_ROUTINE = "https://polentalabs.github.io/liftTracker/app/#/routine/"
+/** The public page: the phone opens its links in the app (docs/app-host.md). */
+private const val PUBLIC_PAGE = "https://polentalabs.github.io/liftTracker/app/#/"
 
 /** The page's hash path for [uri], or null for anything that is not exactly such a link. */
 fun linkPath(uri: String?): String? {
     // A public link is read as the lifttracker:// one with the same data.
     val link =
-        if (uri?.startsWith(PUBLIC_ROUTINE) == true) {
-            "lifttracker://routine/" + uri.removePrefix(PUBLIC_ROUTINE)
+        if (uri?.startsWith(PUBLIC_PAGE) == true) {
+            "lifttracker://" + uri.removePrefix(PUBLIC_PAGE)
         } else {
             uri
         }

@@ -106,6 +106,7 @@ before it is added. The public page offers it with "Open in the liftTracker app"
 phone opens the app at once when the host names it in `/.well-known/apple-app-site-association` (iPhone) and `/.well-known/assetlinks.json`
 (Android). Both files are in the repository of the root of that host, outside this one. Any other address of the public page only opens the app
 on Android, and the browser on an iPhone. Inside some chat apps the page may still open: its button stays.
+The apps read `#/coach/…` and `#/join/…` of that address in the same way, ready for links that do not exist yet.
 `lifttracker://coach/<code>-<server>` opens `#/coach/<code>-<server>`: the invitation of a coach (`api.md`, "Groups"), to read before accepting.
 `lifttracker://join/<data>` opens `#/join/<data>`: the gym of an invitation (`api.md`, "Invitations"), for who already keeps their workouts in the app.
 

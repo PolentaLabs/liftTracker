@@ -21,12 +21,13 @@ struct AppLinkTests {
         #expect(linkPath("lifttracker://join/" + digits(60_000)) != nil)
     }
 
-    @Test func theLinkOfThePublicPageOpensTheRoutine() {
-        #expect(linkPath("https://polentalabs.github.io/liftTracker/app/#/routine/zAb-_9xy") == "/routine/zAb-_9xy")
+    @Test(arguments: ["routine", "coach", "join"])
+    func theLinkOfThePublicPageOpensTheSamePage(kind: String) {
+        #expect(linkPath("https://polentalabs.github.io/liftTracker/app/#/\(kind)/zAb-_9xy") == "/\(kind)/zAb-_9xy")
     }
 
     @Test(arguments: [
-        "https://polentalabs.github.io/liftTracker/app/", "https://polentalabs.github.io/liftTracker/app/#/coach/abcdefgh",
+        "https://polentalabs.github.io/liftTracker/app/", "https://polentalabs.github.io/liftTracker/app/#/workout/abcdefgh",
         "https://polentalabs.github.io.example.org/liftTracker/app/#/routine/abcdefgh",
         "https://polentalabs.github.io/liftTracker/app/#/routine/abcdefgh/copy", "http://polentalabs.github.io/liftTracker/app/#/routine/abcdefgh",
         "lifttracker://workout", "lifttracker://pair/abcdefgh", "https://routine/abcdefgh", "lifttracker://routine/short",
