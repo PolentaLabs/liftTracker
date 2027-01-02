@@ -94,7 +94,7 @@ export function Strength(props: { rest: (compared: Set<string>) => ReactNode }) 
   const u = useUnits();
   const naming = useNameLocale();
   const [chosen, setChosen] = useState(left);
-  const base = useStats<ProgressStats>(path(12)).data;
+  const { data: base, failed } = useStats<ProgressStats>(path(12));
   const first = base?.consistency.first_day;
   const age = base && first ? Math.round((Date.parse(base.today) - Date.parse(first)) / 86_400_000) : 0;
   // Only the times whose four weeks are all in the history; three months ago unless the history is shorter.
@@ -105,7 +105,8 @@ export function Strength(props: { rest: (compared: Set<string>) => ReactNode }) 
   // While another time is being read the numbers before stay, dimmed.
   const last = useRef(answer);
   if (answer) last.current = answer;
-  if (!base) return props.rest(new Set());
+  // The whole list only when there is nothing to compare, not while the answer is on its way.
+  if (!base) return failed ? props.rest(new Set()) : null;
   const missing = span !== 12 && other.failed && !answer;
   const data = missing ? undefined : last.current;
   const start = first ? new Date(`${first}T12:00:00`) : new Date();
@@ -198,7 +199,7 @@ export function Strength(props: { rest: (compared: Set<string>) => ReactNode }) 
             </details>
         </div>
       )}
-      {!(spans.length > 0 && data && data.exercises.length > 0) && props.rest(new Set())}
+      {(spans.length === 0 || missing || data?.exercises.length === 0) && props.rest(new Set())}
     </>
   );
 }
