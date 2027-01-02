@@ -6,11 +6,10 @@ import { capped } from "./flate";
 import { fromBlocks, blocksOf, keep } from "./groups";
 import { nowIso, uuidv7 } from "./ids";
 import { assisted, lowered, ownLoads } from "./ownloads";
+import { PUBLIC_APP } from "./pairing";
 import { type Level, qrVersion } from "./qr";
 import type { Exercise, LoadMode, Routine, RoutineContent, RoutineExercise, RoutineSet, SetType, TrackingType, Workout } from "./types";
 
-/** The public page that reads links: the app without a server, the same for everyone. */
-export const PUBLIC_APP = "https://polentalabs.github.io/liftTracker/app/";
 export const ROUTINE_PATH = "/routine/";
 
 export const MAX_EXERCISES = 60;

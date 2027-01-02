@@ -83,7 +83,8 @@ A new code for a person cancels the one before it.
 - `role` is `admin` or `member`. The first user is the administrator; on a server older than 0.32, the
   user created first. It gives no access to the data of others through the API.
 
-**QR code and link.** `<server address>/#/pair/<code>`, to scan or to send. The page asks before it uses the code. On a phone it also
+**QR code and link.** The page of the server is `<server address>/#/pair/<code>`. The link to scan or to send goes through the public page
+(`app-host.md`, "Links that open the app"), so that a phone with the app opens it at once. An address of the device alone (`localhost`) stays as it is. The page asks before it uses the code. On a phone it also
 offers the app, through `lifttracker://pair?server=<server address, percent-encoded>&code=<code>`: the app shows the address, says what
 connecting means and uses the code only after a yes. A malformed link is ignored.
 
@@ -156,7 +157,7 @@ There are two levels of sharing, both off until the person turns them on.
   routines. The answer holds as long as the two have a group in common with that coach; afterwards the person is
   asked again. `athletes` are the people the user is the coach of.
 - **Coach by invitation** (ADR 0038). Anyone with a profile can invite someone, who accepts: the same level, with no group and no administrator. `invited` is true. It holds
-  until one of the two ends it. The link is `https://<server>/#/coach/<code>`. To a phone app it goes as `lifttracker://coach/<code>-<server>`, with the
+  until one of the two ends it. The page is `https://<server>/#/coach/<code>`, and the link goes through the public page as the one that connects a device ("Access"). To a phone app it goes as `lifttracker://coach/<code>-<server>`, with the
   address of the server in base64url without padding.
 
 `others` says whether anybody else has a profile on this server.
@@ -467,7 +468,7 @@ access to the gym, to who owns it or to anything else of theirs.
 | `POST /gym-codes` | the user | `{"code"}` returns `{"gym": {"name", "notes", "stations", "equipment"}, "owner": bool}`. The app stores the gym as a new one, or with `owner` asks whether to become its owner. `404` `wrong_code`; `429` as for the other codes ("Access") |
 | `POST /gym-codes/owner` | the new owner | `{"code"}` of an `owner-code`: the gym becomes theirs, with the same `id`, and stays shared with those of its groups they are in. Returns `{"id"}`. `409` `not_shared` when none of those groups has both people in it, `409` `already_owner` |
 
-Assistants cannot use these. The QR code is `<server address>/#/gym/<code>`; the page shows the gym before it takes the copy.
+Assistants cannot use these. The page is `<server address>/#/gym/<code>`, and the QR code goes through the public page as the one that connects a device ("Access"); the page shows the gym before it takes the copy.
 
 A `PUT` without `shared` leaves it as it is. `group_ids` says with which groups of the owner it is shared. Only the owner sends and receives it. When it is
 missing, a gym already shared stays as it is, and one shared for the first time goes to all the groups of the owner.

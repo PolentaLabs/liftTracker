@@ -9,12 +9,22 @@ import { watchKeyboard } from "./lib/keyboard";
 import { LOCAL_BUILD } from "./lib/local";
 import { followHost, getState, load, sync } from "./lib/store";
 import { followWorkout } from "./lib/live";
+import { serverPage } from "./lib/pairing";
 import { startPhone } from "./lib/phone";
 import { startTreadmill } from "./lib/treadmill";
 import { startUpdates } from "./lib/update";
 import { recordingChanged, startWatch } from "./lib/watch-link";
 import { OpenElsewhere } from "./views/Setup";
 import "./styles.css";
+
+/** On the public page, a link to a server whose app did not open goes on to that server (docs/app-host.md, "Links that open the app"). */
+function goToServer(): boolean {
+  const page = LOCAL_BUILD && !host() ? serverPage(location.hash) : null;
+  if (page) location.replace(page);
+  return page !== null;
+}
+const leaving = goToServer();
+addEventListener("hashchange", goToServer);
 
 /** The public demo (web/demo/): the same app over invented data, with no server. */
 const prepared =
@@ -32,6 +42,7 @@ const root = createRoot(document.getElementById("root")!);
 const show = (page: ReactNode) => root.render(<StrictMode>{page}</StrictMode>);
 
 const begin = prepared.then(async () => {
+  if (leaving) return new Promise<void>(() => undefined);
   if (import.meta.env.MODE === "serverless") {
     const { hold } = await import("./local/window");
     if (!(await hold())) {

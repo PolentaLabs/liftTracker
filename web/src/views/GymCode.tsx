@@ -4,7 +4,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { ApiFailure, request } from "../lib/api";
 import { type GymContents, isMine, saveCopy } from "../lib/gyms";
 import type { MessageKey } from "../lib/messages";
-import { gymAddress, onlyHere } from "../lib/pairing";
+import { gymAddress, invitationOf, onlyHere } from "../lib/pairing";
 import { ask } from "../lib/question";
 import { getState, sync } from "../lib/store";
 import { navigate, Page, useNow, useT } from "../ui";
@@ -89,15 +89,21 @@ export function TakeGym(props: { code?: string }) {
   const t = useT();
   const [typed, setTyped] = useState("");
   const [found, setFound] = useState<{ gym: GymContents; owner: boolean; code: string } | null>(null);
+  const [elsewhere, setElsewhere] = useState<string | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const read = useCallback(async (code: string) => {
+  const read = useCallback(async (text: string) => {
+    const { code, server } = invitationOf(text);
     setBusy(true);
     setError(null);
+    setElsewhere(null);
     try {
       setFound({ ...(await request<{ gym: GymContents; owner: boolean }>(getState().token, "POST", "/api/v1/gym-codes", { code })).body, code });
     } catch (e) {
-      setError(why(e));
+      // One server may have two addresses, so another address alone says nothing.
+      const failure = e instanceof ApiFailure ? e.code : "";
+      if (server && (failure === "needs_server" || (failure === "wrong_code" && server !== location.origin))) setElsewhere(new URL(server).host);
+      else setError(why(e));
     } finally {
       setBusy(false);
     }
@@ -146,6 +152,7 @@ export function TakeGym(props: { code?: string }) {
         </form>
       )}
       {error && <p className="error" role="alert">{t(error)}</p>}
+      {elsewhere && <p role="alert">{t("gym.elsewhere", { server: elsewhere })}</p>}
     </Page>
   );
 }
