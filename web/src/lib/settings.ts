@@ -31,6 +31,8 @@ export interface Who {
   leaves: boolean;
   /** This phone holds data that are not on the server. */
   waits: boolean;
+  /** In a browser, where the app can still be installed. */
+  installs: boolean;
 }
 
 interface Entry {
@@ -65,6 +67,7 @@ const pages = {
   friends: { title: "nav.people", path: "/people", words: "friends amici coach share condividi condivisione copy copia trainer allenatore group gruppo privacy who sees chi vede", when: onServer },
   assistant: { group: "app", title: "assistant.title", path: "/more/assistant", words: "ai ia claude chatgpt chat artificial intelligence intelligenza artificiale", when: (who) => !who.local },
   ownai: { title: "ownai.title", path: "/ownai", words: "assistant assistente ia claude chatgpt gemini artificial intelligence intelligenza artificiale", when: (who) => who.local },
+  name: { group: "data", title: "setup.name", path: "/more/name", words: "account profile profilo nickname soprannome rename rinomina change cambia modifica" },
   connect: { group: "data", title: "local.connect", words: "sync sincronizza account address indirizzo qr code codice another phone altro telefono", when: (who) => who.local && who.serverScreen },
   devices: { group: "data", title: "devices.title", path: "/more/devices", words: "phones telefoni computer lost perso new nuovo account profile profilo log out logout sign out esci disconnect scollega disconnetti", when: onServer },
   data: { group: "data", title: "more.data", path: "/more/data", words: "" },
@@ -105,6 +108,7 @@ const settings = {
   erase: { page: "data", title: "backup.erase", words: "reset delete elimina remove rimuovi", when: (who) => who.local },
   addPerson: { page: "people", title: "people.title", words: "add aggiungi invite invita invitation invito qr link poster sign cartello member membro delete elimina" },
   groups: { page: "people", title: "people.groups", words: "friends amici family famiglia coach" },
+  install: { page: "about", title: "more.installTitle", words: "home screen schermata add aggiungi icon icona browser iphone android download scarica", when: (who) => who.installs },
   version: { page: "about", title: "about.versionTitle", words: "update aggiornamento number numero" },
   privacy: { page: "about", title: "about.privacy", words: "gdpr policy informativa data dati" },
   licences: { page: "about", title: "about.licences", words: "source sorgente github agpl font typeface carattere open" },

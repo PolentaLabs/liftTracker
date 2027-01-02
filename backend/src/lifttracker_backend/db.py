@@ -545,6 +545,11 @@ class Database:
             row = c.execute("SELECT name FROM users WHERE id = ?", (user_id,)).fetchone()
         return row["name"] if row else None
 
+    def rename(self, user_id: str, name: str) -> None:
+        """Raises `sqlite3.IntegrityError` when someone else has this name."""
+        with self.connect() as c:
+            c.execute("UPDATE users SET name = ? WHERE id = ?", (name, user_id))
+
     def people(self) -> list[dict[str, Any]]:
         with self.connect() as c:
             rows = c.execute(

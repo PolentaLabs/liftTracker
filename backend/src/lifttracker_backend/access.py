@@ -193,6 +193,15 @@ def add_access_routes(
         headers = {"Content-Length": str(size), "Content-Disposition": 'attachment; filename="lifttracker-export.zip"'}
         return StreamingResponse(personal.chunks(file), media_type="application/zip", headers=headers)
 
+    @app.put("/api/v1/me/name")
+    async def rename(request: Request, who: Own) -> dict[str, str]:
+        name = text(await body(request), "name")
+        try:
+            db.rename(who.user_id, name)
+        except sqlite3.IntegrityError as e:
+            raise api_error(409, "name_taken", "there is already someone with this name") from e
+        return {"id": who.user_id, "name": name}
+
     @app.delete("/api/v1/me")
     async def leave(who: Own, request: Request) -> dict[str, str]:
         return await confirmed_delete(who.user_id, request)

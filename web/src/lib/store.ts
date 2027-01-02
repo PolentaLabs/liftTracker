@@ -8,7 +8,7 @@ import { type Backup, makeBackup, type Restored, toAdd, toRestore } from "./back
 import { forgetOthers, idb, writeKv } from "./idb";
 import { nowIso, uuidv7 } from "./ids";
 import { host } from "./host";
-import { LOCAL_BUILD, LOCAL_TOKEN } from "./local";
+import { LOCAL_BUILD, LOCAL_TOKEN, SERVER } from "./local";
 import { deviceLabel } from "./pairing";
 import { type Change, docKey, endpoint, planPull, pushOutcome } from "./sync";
 import type { DocKind, Exercise, Gym, Measurement, Profile, Proposal, Routine, Workout } from "./types";
@@ -229,6 +229,15 @@ export async function followHost(known: string | undefined): Promise<void> {
   } catch {
     // No network, or the app's token is not valid either: the page stays as it is.
   }
+}
+
+/** One's own name, which others see too: on a server it changes there first. */
+export async function rename(name: string): Promise<void> {
+  const given = SERVER ? (await request<{ name: string }>(state.token, "PUT", "/api/v1/me/name", { name })).body.name : name.trim();
+  if (!state.me) return;
+  const me = { ...state.me, name: given };
+  await idb.set("kv", "me", me);
+  set({ me });
 }
 
 /** Forgets the token and everything stored on this device. Data already on the server stays there. */

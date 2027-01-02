@@ -159,6 +159,25 @@ def test_people(home):
     assert client.post("/api/v1/people/nobody/pairings", headers=anna).status_code == 404
 
 
+def test_people_change_their_own_name(home):
+    client, anna = home
+    code = client.post("/api/v1/people", json={"name": "bruno"}, headers=anna).json()["code"]
+    bruno = auth(claim(client, code).json()["token"])
+
+    def rename(name):
+        return client.put("/api/v1/me/name", json={"name": name}, headers=bruno)
+
+    assert rename("  Bruno ").json()["name"] == "Bruno"
+    # The device stays connected, and everybody sees the new name.
+    assert client.get("/api/v1/me", headers=bruno).json()["name"] == "Bruno"
+    assert [p["name"] for p in client.get("/api/v1/people", headers=anna).json()["people"]] == ["Anna", "Bruno"]
+    assert rename("Bruno").status_code == 200
+    taken = rename("Anna")
+    assert (taken.status_code, taken.json()["error"]) == (409, "name_taken")
+    assert rename(" ").status_code == 400
+    assert client.get("/api/v1/me", headers=bruno).json()["name"] == "Bruno"
+
+
 @pytest.mark.parametrize(("scope", "actor"), [("read_write", "ai"), ("read", "user")])
 def test_assistants_and_readers_cannot_connect_devices(home, tmp_path: Path, scope, actor):
     client, _ = home
@@ -170,6 +189,7 @@ def test_assistants_and_readers_cannot_connect_devices(home, tmp_path: Path, sco
         ("GET", "/people"),
         ("POST", "/people"),
         ("GET", "/me/export"),
+        ("PUT", "/me/name"),
         ("DELETE", "/me"),
     ):
         assert client.request(method, f"/api/v1{path}", headers=other, json={"name": "Eve"}).status_code == 403
