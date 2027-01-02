@@ -17,7 +17,7 @@ import { type ExerciseSession, exerciseSessions, type RecordEvent } from "../lib
 import type { ExerciseRef, LoadMode, Workout, WorkoutSet } from "../lib/types";
 import type { Units } from "../lib/units";
 import { ExerciseTile, hasHowTo, HowToButton, Icon, Instructions, Media, navigate, Page, setsText, useLocale, useNameLocale, useStore, useT, useUnits, useWide } from "../ui";
-import { type Activity, activityPath, timeZone, YearCalendar } from "./Calendar";
+import { type Activity, activityPath, timeZone } from "./Calendar";
 import { AssistantButton } from "./Chat";
 import { HeldLoad } from "./HeldLoad";
 import { Consistency, Strength } from "./Strength";
@@ -439,10 +439,6 @@ export function Progress() {
             <Consistency />
             {body}
           </section>
-          {/* The calendar chooses the week of the muscles, so on a phone it stands above them as well. */}
-          <section className={shown("effort", "muscles")}>
-            <YearCalendar first={first} period={period} onWeek={(end) => look({ span: 1, end })} />
-          </section>
           <section className={shown("muscles")}>
             <h2 className="wide-only">{t("progress.muscles")}</h2>
             <Muscles weeks={periods} period={period} first={first} onPeriod={look} />
@@ -495,6 +491,7 @@ function Muscles(props: { weeks: Week[]; period: Period; first: number; onPeriod
       </div>
       <div className="cols">
         <WeekMap
+          jump
           period={period}
           first={first}
           onEnd={(end) => onPeriod({ span: period.span, end })}

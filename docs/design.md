@@ -29,7 +29,7 @@ the two is changed in the same PR. Values are implemented in `web/src/styles.css
 | muted | `#5d636b` | `#a3a9b1` | Secondary text |
 | action | `#15171a` on it `#ffffff` | `#f3f4f5` on it `#121315` | The main button, a chosen filter |
 | accent | `#e2321a` | `#f0432a` | Worked muscles, lines of a chart |
-| heat 1 to 4 | `#ee9f80` `#e5654a` `#c92e16` `#841a0c` | `#74382b` `#a8402c` `#e2553a` `#ff9d84` | Days of the calendar, from little to much; no training is panel |
+| heat 1 to 4 | `#ee9f80` `#e5654a` `#c92e16` `#841a0c` | `#74382b` `#a8402c` `#e2553a` `#ff9d84` | Days of the calendar, from little to much; no training is panel in the year, no ground in the month |
 | accent text | `#c22a14` | `#ff7a60` | A new record, rest that is over |
 | ok | `#177a4c` | `#4cc38a` | Tick of a set that is done |
 | warm | `#8a5a00` | `#e0b341` | Warm-up sets, rest longer than planned |
@@ -84,9 +84,9 @@ the text size chosen in the system.
 | Square watch (Apple Watch) | The same order from top to bottom. The rest empties along the rounded edge of the screen, the button is a full-width capsule at the bottom, the two wheels fill the width. The other routines are behind a small capsule above "Start", and lists have an arrow at the top left beside the swipe to the right |
 | Garmin watch | As the round watch, with keys in place of the wheel: see `garmin.md` |
 
-Progress has three parts, Effort, Muscles and Strength: chosen with buttons on a phone, one below the other from 900. The
-calendar belongs to Effort and Muscles, so on a phone it is in both. The
-home page adds the calendar of the year from 900, where there is room for it; on a phone it is in Progress. From 1500 pages are 1240 wide instead of 1120.
+Progress has three parts, Effort, Muscles and Strength: chosen with buttons on a phone, one below the other from 900. It holds
+only statistics: what was done on a day is found in History, which has the calendar. The
+home page adds the calendar of the year from 900, where there is room for it. From 1500 pages are 1240 wide instead of 1120.
 
 ### Moving around
 
@@ -612,14 +612,17 @@ A new or changed text is read by reviewers who did not write it, one for the tec
   listed with the picture and the name of that exercise, its time and distance.
 - What was done is listed the same way everywhere: picture, name and day on the left, time and below it
   volume or distance in a column on the right.
-- The muscle map, in History and Progress, goes back in time with arrows; the colours fade from one period to the
-  next. In Progress it shows a week, 4 weeks, 12 weeks or a year, longer ones as sets per week, and the calendar
-  above it chooses the week with a tap and outlines the weeks shown. In History it shows a week, small so that
-  the list starts high on a phone; a tap on its title chooses a date, and the list then starts from there with the way
-  back to the latest weeks. Cardio has the same panel without the figure. No slider: with years of training a finger covers too many weeks.
-- The year of training is a calendar with one square a day, a column a week, darker for more time or volume.
-  The four shades split the person's own days into equal groups. Pointing at a day reads it, a tap lists its
-  workouts below. A dot marks the days with another activity read from the phone, such as snow or a hike. On a phone it scrolls sideways and starts from today.
+- The muscle map, in Progress, goes back in time with arrows, and a tap on its title chooses a date; the colours fade from one
+  period to the next. It shows a week, 4 weeks, 12 weeks or a year, longer ones as sets per week. No slider: with years of
+  training a finger covers too many weeks.
+- History starts with the calendar of a month: days large enough for a finger, darker for more time, today underlined, the days of the
+  months beside it pale, weeks still to come left out. It follows the choice of weights or cardio. A tap on a day lists first its
+  workouts, then the others of that week, then the weeks before; another month brings the list to its last week. "Today" goes back to
+  the latest weeks, "Year" opens the calendar of the year, where a tap on a day opens its month. The list shows 5
+  weeks, and more with a button.
+- The calendar of the year has one square a day, a column a week, darker for more time or volume.
+  In both calendars the four shades split the person's own days into equal groups, and a dot marks the days with another activity read
+  from the phone, such as snow or a hike. Pointing at a day reads it. On a phone the year scrolls sideways and starts from today.
   With more than a year of training, arrows turn it a year at a time.
 - The page of an exercise shows on a phone its charts first, then strength level, records and sessions. How it is done opens from its
   picture, as in the workout; an exercise never done shows it open.

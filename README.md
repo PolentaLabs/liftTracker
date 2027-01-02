@@ -14,7 +14,7 @@ It is a non-profit project. Nothing is sold, there are no ads and no paid featur
 
 | Your next workout | What you did | How it is going |
 | --- | --- | --- |
-| ![Home page with the next routine and the muscles it trains](docs/images/home.en.webp) | ![History with the muscles trained in the week](docs/images/history.en.webp) | ![Progress with the calendar of the year and the sets per week](docs/images/progress.en.webp) |
+| ![Home page with the next routine and the muscles it trains](docs/images/home.en.webp) | ![History with the calendar of the month and the workouts of each week](docs/images/history.en.webp) | ![Progress with the sets and the cardio per week](docs/images/progress.en.webp) |
 
 ## Goals
 
@@ -29,7 +29,7 @@ It is a non-profit project. Nothing is sold, there are no ads and no paid featur
 
 - **Workouts**: routines, live workout with rest timer, supersets, timed sets, warm-ups and the plates to load.
 - **Exercises**: about 900 from a public catalog, plus your own. The most common ones have an animation.
-- **Progress**: records, volume, muscles trained, estimated strength level, calendar of the year.
+- **Progress**: records, volume, muscles trained, estimated strength level.
 - **Cardio**: treadmills, bikes, ellipticals, rowers and stair climbers
   [connected over Bluetooth](docs/cardio-machines.md), from the phone apps. Apart from the
   treadmill, the other machines are still to be tried in a real gym.
